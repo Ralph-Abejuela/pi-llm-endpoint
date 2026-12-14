@@ -1,0 +1,50 @@
+{
+  "listen": {
+    "host": "127.0.0.1",
+    "port": 8080
+  },
+  "backend": {
+    "exe": "llama-server",
+    "model_path": "~/Documents/models/Qwen3.5-4B-Q4_K_M.gguf",
+    "alias": "qwen3.5-4b",
+    "host": "127.0.0.1",
+    "port": 8081,
+    "context": 65536,
+    "parallel": 4,
+    "kv_unified": true,
+    "flash_attn": "on",
+    "gpu_layers": 99,
+    "kv_cache_type": "f16",
+    "ubatch": 2048,
+    "threads": 8,
+    "path_prepend": [],
+    "env": {},
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "extra_args": []
+  },
+  "idle_timeout_s": 180,
+  "startup_timeout_s": 240,
+  "max_tokens_cap": 1024,
+  "normalize": {
+    "enabled": true,
+    "match": [
+      "compaction"
+    ],
+    "max_bytes": 640,
+    "max_output_tokens": 256,
+    "copy_share": 0.6,
+    "copy_run": 200,
+    "reshape": true,
+    "temperature": 0.0,
+    "retry_temperature": 0.3,
+    "stop": [
+      "\n"
+    ],
+    "fastpath": true
+  },
+  "warmup": true,
+  "log_requests": true,
+  "dump_request": false
+}

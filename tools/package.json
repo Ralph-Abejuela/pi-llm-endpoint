@@ -1,0 +1,5 @@
+{
+  "name": "llm-endpoint-tools",
+  "private": true,
+  "type": "module"
+}
