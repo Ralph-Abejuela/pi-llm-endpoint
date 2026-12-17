@@ -326,6 +326,16 @@ def port_listening(host, port, timeout=0.4):
         return False
 
 
+def port_bindable(host, port):
+    family = socket.AF_INET6 if ":" in host else socket.AF_INET
+    with socket.socket(family, socket.SOCK_STREAM) as probe:
+        try:
+            probe.bind((host, int(port)))
+            return True
+        except OSError:
+            return False
+
+
 def list_models(host, port, timeout=3):
     conn = None
     try:
@@ -442,19 +452,25 @@ class Backend:
     def pick_port(self):
         host = BACKEND_CFG["host"]
         configured = int(BACKEND_CFG["port"])
-        if not port_listening(host, configured):
+        occupied = port_listening(host, configured)
+        if not occupied and port_bindable(host, configured):
             return configured
-        models = list_models(host, configured)
-        owner = ", ".join(models) if models else "unknown service"
+        models = list_models(host, configured) if occupied else None
+        if models:
+            owner = ", ".join(models)
+        elif occupied:
+            owner = "unknown service"
+        else:
+            owner = "not bindable"
         for candidate in range(configured + 1, configured + 32):
-            if not port_listening(host, candidate):
-                log("backend port %s in use (%s); using port %s" % (configured, owner, candidate))
+            if not port_listening(host, candidate) and port_bindable(host, candidate):
+                log("backend port %s unavailable (%s); using port %s" % (configured, owner, candidate))
                 return candidate
         family = socket.AF_INET6 if ":" in host else socket.AF_INET
         with socket.socket(family, socket.SOCK_STREAM) as probe:
             probe.bind((host, 0))
             candidate = probe.getsockname()[1]
-        log("backend port %s in use (%s); using port %s" % (configured, owner, candidate))
+        log("backend port %s unavailable (%s); using port %s" % (configured, owner, candidate))
         return candidate
 
     def start_locked(self):
@@ -1006,7 +1022,11 @@ def main():
         print(json.dumps({"unloaded": True}))
         return
 
-    server = ThreadingHTTPServer((LISTEN["host"], LISTEN["port"]), Handler)
+    try:
+        server = ThreadingHTTPServer((LISTEN["host"], LISTEN["port"]), Handler)
+    except OSError as exc:
+        log("cannot listen on %s:%s: %s" % (LISTEN["host"], LISTEN["port"], exc))
+        raise
     server.daemon_threads = True
     threading.Thread(target=idle_watch, daemon=True).start()
     log("listening on http://%s:%s/v1 (idle timeout %ss)" % (LISTEN["host"], LISTEN["port"], CONFIG["idle_timeout_s"]))

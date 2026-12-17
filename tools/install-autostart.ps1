@@ -40,7 +40,9 @@ Start-ScheduledTask -TaskName $Task
 Start-Sleep -Seconds 3
 Get-ScheduledTask -TaskName $Task | Select-Object TaskName, State | Format-Table -AutoSize
 try {
-  Invoke-RestMethod -Uri 'http://127.0.0.1:8080/v1/models' -TimeoutSec 5 | ConvertTo-Json -Depth 5
+  $cfg = Get-Content -Raw (Join-Path (Split-Path -Parent $PSScriptRoot) 'config.json') | ConvertFrom-Json
+  $listen = if ($cfg.listen.host) { $cfg.listen.host } else { '127.0.0.1' }
+  Invoke-RestMethod -Uri "http://${listen}:$($cfg.listen.port)/v1/models" -TimeoutSec 5 | ConvertTo-Json -Depth 5
 } catch {
   "endpoint not answering yet: $($_.Exception.Message)"
 }

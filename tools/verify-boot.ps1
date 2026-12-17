@@ -4,13 +4,14 @@
 
 param(
   [string]$Task = "llm-endpoint",
-  [string]$Base = "http://127.0.0.1:8080",
+  [string]$Base = "",
   [string]$Config = "config.json"
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $cfg = Get-Content -Raw (Join-Path $root $Config) | ConvertFrom-Json
+if (-not $Base) { $Base = "http://$($cfg.listen.host):$($cfg.listen.port)" }
 
 Get-ScheduledTask -TaskName $Task | Stop-ScheduledTask -ErrorAction SilentlyContinue
 Get-Process llama-server -ErrorAction SilentlyContinue | Stop-Process -Force
