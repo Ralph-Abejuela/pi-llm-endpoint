@@ -101,7 +101,7 @@ model choice: see [traps](#traps-that-cost-me-a-day).
 | `listen.host`, `listen.port` | where the endpoint answers, default `127.0.0.1:8080` |
 | `backend.exe` | `llama-server` binary, absolute path or a name on `PATH` |
 | `backend.model_path`, `backend.alias` | GGUF file and the model id clients pass |
-| `backend.port` | llama-server's own port, not exposed |
+| `backend.port` | preferred llama-server port, not exposed. If another process already listens there, the shim picks the next free port and logs the fallback |
 | `backend.context` | total context, `-c`. With `kv_unified` one request may use all of it |
 | `backend.parallel` | slots, `-np`. Concurrent prompt tokens must stay under `context` |
 | `backend.kv_unified` | one shared KV cache across slots, `-kvu` |
@@ -256,6 +256,11 @@ Same 8225-token prompt and the same 35,296-token prompt, Qwen3.5-4B:
   at 34.76 tok/s). Per-slot prompt caching works without it: `cached_tokens 1963/1967`.
 - **A 502 from the endpoint aborts the caller's tree build.** That is why unusable answers
   become a marked fallback line rather than an HTTP error.
+- **A stranger on the backend port is not your backend.** Another server (Strata, for
+  example) on `backend.port` answers `/health` with 200, so a health check that only looks
+  at the status marks the model ready in 0.0 s and every call returns 404 `model_not_found`.
+  The shim checks `/v1/models` for the configured alias before declaring the backend ready,
+  and falls back to the next free port when the configured one is taken.
 
 ## Autostart
 

@@ -318,14 +318,43 @@ def refusal_put(key, reason):
     REFUSALS[key] = (reason, time.time())
 
 
-def backend_command():
+def port_listening(host, port, timeout=0.4):
+    try:
+        with socket.create_connection((host, int(port)), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def list_models(host, port, timeout=3):
+    conn = None
+    try:
+        conn = http.client.HTTPConnection(host, int(port), timeout=timeout)
+        conn.request("GET", "/v1/models")
+        resp = conn.getresponse()
+        raw = resp.read()
+        if resp.status != 200:
+            return None
+        payload = json.loads(raw)
+        return [str(item.get("id")) for item in (payload.get("data") or [])
+                if isinstance(item, dict) and item.get("id")]
+    except Exception:
+        return None
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def backend_command(port=None):
     b = BACKEND_CFG
+    if port is None:
+        port = b["port"]
     cmd = [
         b["exe"],
         "-m", b["model_path"],
         "--alias", b["alias"],
         "--host", b["host"],
-        "--port", str(b["port"]),
+        "--port", str(port),
         "-ngl", str(b["gpu_layers"]),
         "-c", str(b["context"]),
         "-np", str(b["parallel"]),
@@ -360,20 +389,28 @@ class Backend:
         self.ready_at = None
         self.starts = 0
         self.last_error = None
+        self.bound_port = None
 
     def alive(self):
         return self.proc is not None and self.proc.poll() is None
 
+    def port_number(self):
+        return int(self.bound_port or BACKEND_CFG["port"])
+
     def healthy(self):
+        port = self.port_number()
         try:
-            conn = http.client.HTTPConnection(BACKEND_CFG["host"], BACKEND_CFG["port"], timeout=3)
+            conn = http.client.HTTPConnection(BACKEND_CFG["host"], port, timeout=3)
             conn.request("GET", "/health")
             resp = conn.getresponse()
             resp.read()
             conn.close()
-            return resp.status == 200
+            if resp.status != 200:
+                return False
         except Exception:
             return False
+        models = list_models(BACKEND_CFG["host"], port)
+        return models is not None and BACKEND_CFG["alias"] in models
 
     def log_tail(self, limit=800):
         try:
@@ -393,7 +430,7 @@ class Backend:
             "stream": False,
         }).encode()
         try:
-            conn = http.client.HTTPConnection(BACKEND_CFG["host"], BACKEND_CFG["port"], timeout=120)
+            conn = http.client.HTTPConnection(BACKEND_CFG["host"], self.port_number(), timeout=120)
             conn.request("POST", "/v1/chat/completions", body=body, headers={"Content-Type": "application/json"})
             resp = conn.getresponse()
             resp.read()
@@ -402,51 +439,78 @@ class Backend:
         except Exception as exc:
             log("warmup failed: " + str(exc))
 
+    def pick_port(self):
+        host = BACKEND_CFG["host"]
+        configured = int(BACKEND_CFG["port"])
+        if not port_listening(host, configured):
+            return configured
+        models = list_models(host, configured)
+        owner = ", ".join(models) if models else "unknown service"
+        for candidate in range(configured + 1, configured + 32):
+            if not port_listening(host, candidate):
+                log("backend port %s in use (%s); using port %s" % (configured, owner, candidate))
+                return candidate
+        family = socket.AF_INET6 if ":" in host else socket.AF_INET
+        with socket.socket(family, socket.SOCK_STREAM) as probe:
+            probe.bind((host, 0))
+            candidate = probe.getsockname()[1]
+        log("backend port %s in use (%s); using port %s" % (configured, owner, candidate))
+        return candidate
+
     def start_locked(self):
         if self.alive():
             self.kill_locked()
         if not os.path.exists(BACKEND_CFG["model_path"]):
             raise RuntimeError("model file missing: " + BACKEND_CFG["model_path"])
-        cmdline = backend_command()
+        port = self.pick_port()
+        self.bound_port = port
+        cmdline = backend_command(port)
         log("starting backend: " + " ".join(cmdline))
         child_env = dict(os.environ)
         extra_path = BACKEND_CFG.get("path_prepend") or []
         if extra_path:
             child_env["PATH"] = os.pathsep.join(list(extra_path) + [os.environ.get("PATH", "")])
         child_env.update({str(k): str(v) for k, v in (BACKEND_CFG.get("env") or {}).items()})
-        with open(LOG_PATH, "w", encoding="utf-8", errors="replace") as out:
-            self.proc = subprocess.Popen(
-                cmdline,
-                stdout=out,
-                stderr=subprocess.STDOUT,
-                stdin=subprocess.DEVNULL,
-                cwd=HERE,
-                **SPAWN,
-                env=child_env,
-            )
+        try:
+            with open(LOG_PATH, "w", encoding="utf-8", errors="replace") as out:
+                self.proc = subprocess.Popen(
+                    cmdline,
+                    stdout=out,
+                    stderr=subprocess.STDOUT,
+                    stdin=subprocess.DEVNULL,
+                    cwd=HERE,
+                    **SPAWN,
+                    env=child_env,
+                )
+        except Exception:
+            self.bound_port = None
+            raise
         started = time.time()
         self.started_at = started
         deadline = started + CONFIG["startup_timeout_s"]
         while time.time() < deadline:
             if self.proc.poll() is not None:
-                raise RuntimeError("backend exited with code %s: %s" % (self.proc.returncode, self.log_tail()))
+                code = self.proc.returncode
+                self.bound_port = None
+                raise RuntimeError("backend exited with code %s on port %s: %s" % (code, port, self.log_tail()))
             if self.healthy():
                 self.ready_at = time.time()
                 self.starts += 1
                 self.last_error = None
-                log("backend ready in %.1fs (pid %s)" % (self.ready_at - started, self.proc.pid))
+                log("backend ready in %.1fs on port %s (pid %s)" % (self.ready_at - started, port, self.proc.pid))
                 self.warmup()
                 log("serving after %.1fs total" % (time.time() - started))
                 return
             time.sleep(0.25)
         self.kill_locked()
-        raise RuntimeError("backend did not become ready in %ss: %s" % (CONFIG["startup_timeout_s"], self.log_tail()))
+        raise RuntimeError("backend did not become ready in %ss on port %s: %s" % (CONFIG["startup_timeout_s"], port, self.log_tail()))
 
     def kill_locked(self):
         proc = self.proc
         self.proc = None
         self.started_at = None
         self.ready_at = None
+        self.bound_port = None
         if proc is None:
             return
         if proc.poll() is None:
@@ -496,9 +560,12 @@ class Backend:
         self.last_used = time.time()
 
     def status(self):
+        running = self.alive()
         return {
-            "backend_running": self.alive(),
-            "backend_pid": self.proc.pid if self.alive() else None,
+            "backend_running": running,
+            "backend_pid": self.proc.pid if running else None,
+            "backend_port": self.port_number() if running else None,
+            "configured_port": int(BACKEND_CFG["port"]),
             "model": BACKEND_CFG["alias"],
             "model_path": BACKEND_CFG["model_path"],
             "context": BACKEND_CFG["context"],
@@ -506,7 +573,7 @@ class Backend:
             "inflight": self.inflight,
             "idle_seconds": round(time.time() - self.last_used, 1),
             "idle_timeout_s": CONFIG["idle_timeout_s"],
-            "loaded_seconds": round(time.time() - self.ready_at, 1) if self.ready_at else None,
+            "loaded_seconds": round(time.time() - self.ready_at, 1) if running and self.ready_at else None,
             "starts": self.starts,
             "last_error": self.last_error,
         }
@@ -664,7 +731,7 @@ class Handler(BaseHTTPRequestHandler):
             BACKEND.release()
 
     def backend_json(self, body):
-        conn = http.client.HTTPConnection(BACKEND_CFG["host"], BACKEND_CFG["port"], timeout=900)
+        conn = http.client.HTTPConnection(BACKEND_CFG["host"], BACKEND.port_number(), timeout=900)
         try:
             conn.request("POST", "/v1/chat/completions", body=body, headers={"Content-Type": "application/json"})
             resp = conn.getresponse()
@@ -836,7 +903,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def proxy(self, body, retries=1):
         for attempt in range(retries + 1):
-            conn = http.client.HTTPConnection(BACKEND_CFG["host"], BACKEND_CFG["port"], timeout=900)
+            conn = http.client.HTTPConnection(BACKEND_CFG["host"], BACKEND.port_number(), timeout=900)
             try:
                 conn.request(self.command, self.path, body=body or None, headers=self.forward_headers())
                 resp = conn.getresponse()
