@@ -50,7 +50,7 @@ def log(message):
 
 ECHO_STARTS = (
     "i cannot", "i can't", "i'm sorry", "sorry,", "as an ai", "here is", "here's",
-    "sure,", "certainly", "compaction:", "compacted summary", "task:", "input:",
+    "sure,", "certainly", "compaction:", "compact message", "compacted summary", "task:", "input:",
     "<chat>", "<input>", "<call>", "<tool", "the user's message appears",
 )
 LABEL_ONLY = re.compile(r"^(summary|compacted|result|output|answer)\s*[:=]\s*$", re.I)
@@ -192,12 +192,17 @@ COMPACT_NOTE = ("\n\nFor this reply: write the summary as a new sentence in your
 VIEW_NOTE = "<chat>\n(view omitted for this compaction; the input block below is the material)\n</chat>"
 
 
-def reshape_view(payload):
+def reshape_view(payload, cfg):
     messages = payload.get("messages") or []
+    replacement = cfg.get("system")
     if messages and isinstance(messages[0], dict) and messages[0].get("role") == "system":
         content = messages[0].get("content")
-        if isinstance(content, str) and COMPACT_NOTE not in content:
+        if isinstance(replacement, str) and replacement:
+            messages[0]["content"] = replacement
+        elif isinstance(content, str) and COMPACT_NOTE not in content:
             messages[0]["content"] = content + COMPACT_NOTE
+    elif isinstance(replacement, str) and replacement:
+        messages.insert(0, {"role": "system", "content": replacement})
     dropped = 0
     for message in messages[1:]:
         content = message.get("content") if isinstance(message, dict) else None
@@ -759,7 +764,7 @@ class Handler(BaseHTTPRequestHandler):
         payload["stream"] = False
         payload.pop("stream_options", None)
         if ncfg.get("reshape", True):
-            dropped = reshape_view(payload)
+            dropped = reshape_view(payload, ncfg)
             if dropped:
                 log("trim: dropped %d chars of view (reshaped)" % dropped)
             else:
