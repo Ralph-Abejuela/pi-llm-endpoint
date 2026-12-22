@@ -107,7 +107,8 @@ model choice: see [traps](#traps-that-cost-me-a-day).
 | `backend.kv_unified` | one shared KV cache across slots, `-kvu` |
 | `backend.flash_attn` | `on`/`off`/`auto`, `-fa`. Required for quantized KV |
 | `backend.kv_cache_type` | `f16` or `q8_0`, `-ctk`/`-ctv` |
-| `backend.ubatch` | `-ub`. 2048 measured fastest; 4096 was 5x slower |
+| `backend.ubatch` | `-ub`. 2048 measured fastest on the RX 6800; 512 on the 8 GB laptop commits ~1.7 GB less host memory at 2.8K tok/s prefill; 4096 was 5x slower |
+| `backend.cache_ram_mb` | host prompt-cache cap in MiB, `--cache-ram`. `0` stops idle slot states being saved to RAM. llama-server defaults to 8192, which grew its commit from 6.7 to 13.2 GB here; the example sets 0 |
 | `backend.path_prepend` | directories put in front of the child's `PATH` |
 | `backend.env` | extra environment variables for the child process |
 | `backend.chat_template_kwargs` | merged into every request, e.g. `enable_thinking: false` |
@@ -115,9 +116,37 @@ model choice: see [traps](#traps-that-cost-me-a-day).
 | `idle_timeout_s` | unload after this many idle seconds |
 | `startup_timeout_s` | give up on a backend that never becomes healthy |
 | `max_tokens_cap` | per-request `max_tokens` ceiling |
+| `memory_guard.*` | see [memory guard](#memory-guard). Defaults: `enabled` true, `min_free_mb` 2560, `min_commit_mb` 8192, `unload_below_free_mb` 512, `unload_below_commit_mb` 1536, `cooldown_s` 60 |
 | `normalize.*` | see [output normalizer](#output-normalizer) |
 | `warmup` | one 1-token call after load, so the first real call is not the cold one |
 | `dump_request` | write compacting requests to `logs/last-request.json` for debugging |
+
+## Memory guard
+
+llama-server's own memory is not bounded by the model size. On this Windows/CUDA
+machine a 4B Q4 model at 32K context committed 6.7 GB of private memory fresh, and the
+default 8 GB host prompt cache (`--cache-ram`, filled with idle slot states) grew that
+to 13.2 GB after heavy compaction traffic, while Task Manager showed under 1 GB working
+set. Two changes keep the endpoint from taking the machine down:
+
+- `backend.cache_ram_mb: 0` passes `--cache-ram 0`, so idle slots are not saved to host
+  RAM. Measured: private commit stayed at ~5.1 GB across four varied compaction requests
+  instead of climbing ~300 MB each. `backend.ubatch: 512` takes another ~1.7 GB off, since
+  the per-token output buffer scales with ubatch.
+- `memory_guard` reads available RAM and commit charge (`GlobalMemoryStatusEx` on
+  Windows, `/proc/meminfo` on Linux) before every backend start and every two seconds
+  while the backend is loaded.
+
+Before loading, the guard refuses with `MemoryGuardError` when available RAM is under
+`min_free_mb` (2560, the 512 MB floor plus the ~1.8 GB a load takes here) or available commit
+is under `min_commit_mb` (8192). While loaded, it
+unloads the backend when free RAM drops below `unload_below_free_mb` (512) or free commit
+drops below `unload_below_commit_mb` (1536), then blocks reloads for `cooldown_s` (60).
+A compaction request that hits the guard gets the same marked fallback line as an unusable
+model answer (`(not summarized: zoom it) ...`), so the caller's tree build continues and
+no model is started. Other requests get a 503 with the guard message. `/status` reports
+`memory` and `memory_guard` (thresholds and remaining cooldown). Set
+`memory_guard.enabled` to false to turn it off.
 
 ## Recommended client setup
 
@@ -256,6 +285,10 @@ Same 8225-token prompt and the same 35,296-token prompt, Qwen3.5-4B:
   at 34.76 tok/s). Per-slot prompt caching works without it: `cached_tokens 1963/1967`.
 - **A 502 from the endpoint aborts the caller's tree build.** That is why unusable answers
   become a marked fallback line rather than an HTTP error.
+- **llama-server's host commit is the crash risk, not its working set.** With the default
+  `--cache-ram 8192` and `-ub 2048` the 4B server held 13.2 GB of private commit after
+  compaction traffic (6.7 GB fresh) while its working set stayed under 1 GB. The memory
+  guard and `cache_ram_mb: 0` exist for that.
 - **A stranger on the backend port is not your backend.** Another server (Strata, for
   example) on `backend.port` answers `/health` with 200, so a health check that only looks
   at the status marks the model ready in 0.0 s and every call returns 404 `model_not_found`.
@@ -288,8 +321,9 @@ WantedBy=default.target
 ## Files
 
 - `shim.py` the endpoint: lazy backend start, `max_tokens` cap, `chat_template_kwargs`,
-  normalizer, SSE relay, idle unload, log rotation
+  normalizer, SSE relay, idle unload, memory guard, log rotation
 - `config.example.json` copy to `config.json` and edit
+- `tools/test-memory-guard.py` gates a low-memory start, the cooldown, and the fallback-line response without a model
 - `tools/make-prompts.ts` builds the four compaction cases from a pi-optchat checkout
 - `tools/bench.py` SSE load tester (`--case`, `--repeat`, `--concurrency`, `--json`)
 - `tools/score.py` flags bad compactor output (multiline, over 512 B, meta, empty)

@@ -1,3 +1,4 @@
+import ctypes
 import hashlib
 import http.client
 import json
@@ -350,6 +351,75 @@ def list_models(host, port, timeout=3):
             conn.close()
 
 
+MIB = 1024 * 1024
+if os.name == "nt":
+    class _MemoryStatusEx(ctypes.Structure):
+        _fields_ = [
+            ("dwLength", ctypes.c_ulong),
+            ("dwMemoryLoad", ctypes.c_ulong),
+            ("ullTotalPhys", ctypes.c_ulonglong),
+            ("ullAvailPhys", ctypes.c_ulonglong),
+            ("ullTotalPageFile", ctypes.c_ulonglong),
+            ("ullAvailPageFile", ctypes.c_ulonglong),
+            ("ullTotalVirtual", ctypes.c_ulonglong),
+            ("ullAvailVirtual", ctypes.c_ulonglong),
+            ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+        ]
+
+
+class MemoryGuardError(RuntimeError):
+    pass
+
+
+def memory_status():
+    if os.name == "nt":
+        stat = _MemoryStatusEx()
+        stat.dwLength = ctypes.sizeof(_MemoryStatusEx)
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):
+            raise OSError("GlobalMemoryStatusEx failed")
+        return {
+            "ram_avail_mb": int(stat.ullAvailPhys // MIB),
+            "ram_total_mb": int(stat.ullTotalPhys // MIB),
+            "commit_avail_mb": int(stat.ullAvailPageFile // MIB),
+            "commit_total_mb": int(stat.ullTotalPageFile // MIB),
+        }
+    info = {}
+    try:
+        with open("/proc/meminfo", encoding="ascii", errors="replace") as fh:
+            for line in fh:
+                name, _, rest = line.partition(":")
+                parts = rest.split()
+                if parts and parts[0].isdigit():
+                    info[name] = int(parts[0])
+    except OSError:
+        pass
+    if "MemTotal" in info:
+        commit_total = info.get("CommitLimit", 0) // 1024
+        return {
+            "ram_avail_mb": info.get("MemAvailable", info.get("MemFree", 0)) // 1024,
+            "ram_total_mb": info["MemTotal"] // 1024,
+            "commit_avail_mb": max(0, commit_total - info.get("Committed_AS", 0) // 1024),
+            "commit_total_mb": commit_total,
+        }
+    page = os.sysconf("SC_PAGE_SIZE")
+    total = int(os.sysconf("SC_PHYS_PAGES") * page // MIB)
+    avail = int(os.sysconf("SC_AVPHYS_PAGES") * page // MIB)
+    return {"ram_avail_mb": avail, "ram_total_mb": total,
+            "commit_avail_mb": avail, "commit_total_mb": total}
+
+
+def memory_guard_settings():
+    g = CONFIG.get("memory_guard") or {}
+    return {
+        "enabled": bool(g.get("enabled", True)),
+        "min_free_mb": int(g.get("min_free_mb", 2560)),
+        "min_commit_mb": int(g.get("min_commit_mb", 8192)),
+        "unload_below_free_mb": int(g.get("unload_below_free_mb", 512)),
+        "unload_below_commit_mb": int(g.get("unload_below_commit_mb", 1536)),
+        "cooldown_s": int(g.get("cooldown_s", 60)),
+    }
+
+
 def backend_command(port=None):
     b = BACKEND_CFG
     if port is None:
@@ -377,6 +447,8 @@ def backend_command(port=None):
         cmd.extend(["-ub", str(b["ubatch"])])
     if b.get("kv_unified"):
         cmd.append("-kvu")
+    if b.get("cache_ram_mb") is not None:
+        cmd.extend(["--cache-ram", str(int(b["cache_ram_mb"]))])
     if b.get("no_context_shift"):
         cmd.append("--no-context-shift")
     if b.get("cache_reuse"):
@@ -395,6 +467,7 @@ class Backend:
         self.starts = 0
         self.last_error = None
         self.bound_port = None
+        self.blocked_until = 0.0
 
     def alive(self):
         return self.proc is not None and self.proc.poll() is None
@@ -462,9 +535,27 @@ class Backend:
         log("backend port %s in use (%s); using port %s" % (configured, owner, candidate))
         return candidate
 
+    def guard_start(self):
+        guard = memory_guard_settings()
+        if not guard["enabled"]:
+            return
+        left = self.blocked_until - time.time()
+        if left > 0:
+            raise MemoryGuardError("memory guard: cooling down %.0fs after a low-memory unload" % left)
+        try:
+            status = memory_status()
+        except Exception as exc:
+            log("memory guard: cannot read system memory: " + str(exc))
+            return
+        if status["ram_avail_mb"] < guard["min_free_mb"] or status["commit_avail_mb"] < guard["min_commit_mb"]:
+            raise MemoryGuardError(
+                "memory guard: %d MB free RAM (needs %d), %d MB commit free (needs %d); not loading"
+                % (status["ram_avail_mb"], guard["min_free_mb"], status["commit_avail_mb"], guard["min_commit_mb"]))
+
     def start_locked(self):
         if self.alive():
             self.kill_locked()
+        self.guard_start()
         if not os.path.exists(BACKEND_CFG["model_path"]):
             raise RuntimeError("model file missing: " + BACKEND_CFG["model_path"])
         port = self.pick_port()
@@ -548,6 +639,16 @@ class Backend:
         with self.lock:
             self.kill_locked()
 
+    def stop_for_memory(self, why):
+        with self.lock:
+            if not self.alive():
+                return False
+            cooldown = memory_guard_settings()["cooldown_s"]
+            self.blocked_until = time.time() + cooldown
+            log("%s; unloading the backend (cooldown %ss)" % (why, cooldown))
+            self.kill_locked()
+            return True
+
     def acquire(self):
         self.last_used = time.time()
         with self.lock:
@@ -566,6 +667,12 @@ class Backend:
 
     def status(self):
         running = self.alive()
+        try:
+            memory = memory_status()
+        except Exception as exc:
+            memory = {"error": str(exc)}
+        guard = memory_guard_settings()
+        guard["blocked_seconds"] = round(max(0.0, self.blocked_until - time.time()), 1)
         return {
             "backend_running": running,
             "backend_pid": self.proc.pid if running else None,
@@ -581,6 +688,8 @@ class Backend:
             "loaded_seconds": round(time.time() - self.ready_at, 1) if running and self.ready_at else None,
             "starts": self.starts,
             "last_error": self.last_error,
+            "memory": memory,
+            "memory_guard": guard,
         }
 
 
@@ -591,9 +700,19 @@ def idle_watch():
     while True:
         time.sleep(2)
         try:
-            if BACKEND.alive() and BACKEND.inflight == 0 and time.time() - BACKEND.last_used > CONFIG["idle_timeout_s"]:
-                log("idle for %ss, unloading model" % CONFIG["idle_timeout_s"])
-                BACKEND.stop()
+            if BACKEND.alive():
+                guard = memory_guard_settings()
+                if guard["enabled"]:
+                    status = memory_status()
+                    if (status["ram_avail_mb"] < guard["unload_below_free_mb"]
+                            or status["commit_avail_mb"] < guard["unload_below_commit_mb"]):
+                        BACKEND.stop_for_memory(
+                            "memory guard: %d MB free RAM, %d MB commit free"
+                            % (status["ram_avail_mb"], status["commit_avail_mb"]))
+                        continue
+                if BACKEND.inflight == 0 and time.time() - BACKEND.last_used > CONFIG["idle_timeout_s"]:
+                    log("idle for %ss, unloading model" % CONFIG["idle_timeout_s"])
+                    BACKEND.stop()
         except Exception as exc:
             log("idle watch error: " + str(exc))
 
@@ -709,21 +828,27 @@ class Handler(BaseHTTPRequestHandler):
                 line, why = fastpath(prompt_text(payload), CONFIG.get("normalize") or {})
                 if line is not None:
                     log("fastpath: %s, %d bytes, no backend call" % (why, len(line.encode("utf-8"))))
-                    prompt_tokens = max(1, len(prompt_text(payload)) // 4)
-                    completion_tokens = max(1, len(line) // 4)
-                    reply = {
-                        "choices": [{"message": {}}],
-                        "usage": {
-                            "prompt_tokens": prompt_tokens,
-                            "completion_tokens": completion_tokens,
-                            "total_tokens": prompt_tokens + completion_tokens,
-                        },
-                    }
-                    self.emit_line(reply, payload, line, None, bool(payload.get("stream")))
+                    self.serve_line(payload, line, None, bool(payload.get("stream")))
                     return
                 log("fastpath: skipped (%s)" % why)
         try:
             BACKEND.acquire()
+        except MemoryGuardError as exc:
+            guard_payload = {}
+            if self.normalize_on:
+                try:
+                    parsed = json.loads(body)
+                    if isinstance(parsed, dict):
+                        guard_payload = parsed
+                except Exception:
+                    pass
+            line, how = fallback_line(prompt_text(guard_payload), CONFIG.get("normalize") or {}) if guard_payload else (None, "no payload")
+            if line is None:
+                self.send_json(503, {"error": {"message": str(exc), "type": "server_error"}})
+                return
+            log("memory guard: served a fallback line, no backend start")
+            self.serve_line(guard_payload, line, how, bool(guard_payload.get("stream")))
+            return
         except Exception as exc:
             self.send_json(503, {"error": {"message": "local model failed to start: " + str(exc), "type": "server_error"}})
             return
@@ -734,6 +859,19 @@ class Handler(BaseHTTPRequestHandler):
                 self.proxy(body)
         finally:
             BACKEND.release()
+
+    def serve_line(self, payload, line, why, wants_stream):
+        prompt_tokens = max(1, len(prompt_text(payload)) // 4)
+        completion_tokens = max(1, len(line) // 4)
+        reply = {
+            "choices": [{"message": {}}],
+            "usage": {
+                "prompt_tokens": prompt_tokens,
+                "completion_tokens": completion_tokens,
+                "total_tokens": prompt_tokens + completion_tokens,
+            },
+        }
+        self.emit_line(reply, payload, line, why, wants_stream)
 
     def backend_json(self, body):
         conn = http.client.HTTPConnection(BACKEND_CFG["host"], BACKEND.port_number(), timeout=900)
