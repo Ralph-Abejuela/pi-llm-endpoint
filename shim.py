@@ -193,17 +193,12 @@ COMPACT_NOTE = ("\n\nFor this reply: write the summary as a new sentence in your
 VIEW_NOTE = "<chat>\n(view omitted for this compaction; the input block below is the material)\n</chat>"
 
 
-def reshape_view(payload, cfg):
+def reshape_view(payload):
     messages = payload.get("messages") or []
-    replacement = cfg.get("system")
     if messages and isinstance(messages[0], dict) and messages[0].get("role") == "system":
         content = messages[0].get("content")
-        if isinstance(replacement, str) and replacement:
-            messages[0]["content"] = replacement
-        elif isinstance(content, str) and COMPACT_NOTE not in content:
+        if isinstance(content, str) and COMPACT_NOTE not in content:
             messages[0]["content"] = content + COMPACT_NOTE
-    elif isinstance(replacement, str) and replacement:
-        messages.insert(0, {"role": "system", "content": replacement})
     dropped = 0
     for message in messages[1:]:
         content = message.get("content") if isinstance(message, dict) else None
@@ -918,7 +913,7 @@ class Handler(BaseHTTPRequestHandler):
         payload["stream"] = False
         payload.pop("stream_options", None)
         if ncfg.get("reshape", True):
-            dropped = reshape_view(payload, ncfg)
+            dropped = reshape_view(payload)
             if dropped:
                 log("trim: dropped %d chars of view (reshaped)" % dropped)
             else:

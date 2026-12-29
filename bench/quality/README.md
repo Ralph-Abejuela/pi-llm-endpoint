@@ -8,6 +8,7 @@ Frozen 2026-12-29. Compare future compactor changes against this without redoing
 - `configs/default.json`: scratch shim config, no `normalize.system` (the shim appends its `COMPACT_NOTE` to `COMPACT`).
 - `configs/short.json`: same plus `normalize.system` set to the 321-byte short prompt:
   `You are OptChat's compactor. Answer with exactly one line, at most 512 bytes. Start it with the speaker (user:, talk:, tool:, echo:, note:, work:) and nothing else, then summarize the material in <input> in your own words. Never repeat or continue the input's wording. No preamble, no quotes, no headings, no code fences.`
+  Note: the short prompt lost this baseline (2.73 vs 3.48), so `normalize.system` was removed from the shim. This config and its run are kept as the record of the comparison; rerunning it now produces the default behavior.
 - `runs/default.json` and `runs/short.json`: qwen3.5-4b Q4_K_M outputs through the shim (context 40960, parallel 1, temperature 0.0, max_tokens 256, normalize enabled with `max_bytes` 640, memory guard disabled), with per-case usage and shim log lines.
 - `judge-prompt.txt`: the judge system and user prompt template (placeholders `{spec}`, `{request}`, `{a}`, `{b}`; JSON braces are doubled because it is a Python format string).
 - `judge.json`: 20 calls (10 cases x 2 orders, blind A/B) to `openkodo/deepseek-v4.1-flash-1214` with `reasoning_effort: max`, raw content, usage and parsed verdicts.

@@ -15,10 +15,10 @@ GOOD = ("user read shim.py 584-646; pwsh verified merge.json/merge-s.json keys, 
 
 def main():
     payload = json.loads((ROOT / "prompts" / "live-capture.json").read_text(encoding="utf-8"))
-    cfg = shim.CONFIG["normalize"]
     before = sum(len(shim.text_of(m)) for m in payload["messages"])
-    dropped = shim.reshape_view(payload, cfg)
+    dropped = shim.reshape_view(payload)
     after = sum(len(shim.text_of(m)) for m in payload["messages"])
+    cfg = shim.CONFIG["normalize"]
     whole = shim.prompt_text(payload)
     source = shim.input_source(whole)
     print("reshape: dropped %d chars (%d -> %d), note=%s" % (dropped, before, after, shim.COMPACT_NOTE in payload["messages"][0]["content"]))

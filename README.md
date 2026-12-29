@@ -187,10 +187,6 @@ Before any model call:
   message gains one instruction (write it in your own words, never continue the input, stop
   before 400 characters). The task's `<input>` holds the material. On a captured live merge
   request this was **29,421 → 5,176 chars**, 9,219 → ~1,300 prompt tokens.
-- **replace the system prompt**: when `normalize.system` is a non-empty string, the request's
-  system message becomes that string (and is inserted when absent), so compaction calls skip
-  the long client system prompt. On the four `prompts/` cases this cut 758 prompt tokens per
-  request (1363 → 605 on `leaf-small`).
 - **fast path, no backend call**: when the task's `<input>` is one or two lines that already
   fit `normalize.max_bytes`, it is returned as the answer. Identity for a short message is
   lossless and the GPU is never touched. A test run with a deliberately missing model file
