@@ -1,0 +1,871 @@
+{
+  "created": "2026-12-29T12:18:14",
+  "judge_model": "deepseek-v4.1-flash-1214",
+  "reasoning_effort": "max",
+  "labels": {
+    "run_a": "default",
+    "run_b": "short"
+  },
+  "calls": [
+    {
+      "case": "leaf-user-3454",
+      "order": "AB",
+      "first_label": "default",
+      "second_label": "short",
+      "content": "{\"A\": {\"recall\": 4, \"exactness\": 3, \"attribution\": 4, \"accuracy\": 4, \"usefulness\": 4, \"format\": 4},\n \"B\": {\"recall\": 2, \"exactness\": 3, \"attribution\": 1, \"accuracy\": 2, \"usefulness\": 2, \"format\": 3},\n \"winner\": \"A\",\n \"confidence\": \"high\",\n \"reason\": \"A keeps the concrete identifiers (window ID 13660, \\\"Decommissioning Portal - Vivaldi\\\") and the vis=True/iconic=False outcome, and correctly frames the user as reporting that the command brought the window back. B invents a speech act (\\\"asked whether to run\\\") that the user never made, and drops the title and ID, making the event unfindable. A's minor flaws are the truncated title (missing \\\"System \u00b7\\\") and inferring \\\"foreground\\\"/\\\"minimized\\\" from the API calls and output, which are small compared with B's misattribution and loss of key facts.\"}",
+      "parsed": {
+        "A": {
+          "recall": 4,
+          "exactness": 3,
+          "attribution": 4,
+          "accuracy": 4,
+          "usefulness": 4,
+          "format": 4
+        },
+        "B": {
+          "recall": 2,
+          "exactness": 3,
+          "attribution": 1,
+          "accuracy": 2,
+          "usefulness": 2,
+          "format": 3
+        },
+        "winner": "A",
+        "confidence": "high",
+        "reason": "A keeps the concrete identifiers (window ID 13660, \"Decommissioning Portal - Vivaldi\") and the vis=True/iconic=False outcome, and correctly frames the user as reporting that the command brought the window back. B invents a speech act (\"asked whether to run\") that the user never made, and drops the title and ID, making the event unfindable. A's minor flaws are the truncated title (missing \"System \u00b7\") and inferring \"foreground\"/\"minimized\" from the API calls and output, which are small compared with B's misattribution and loss of key facts."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1877,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 1636
+        },
+        "prompt_tokens": 1827,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 3704
+      },
+      "elapsed_s": 8.97
+    },
+    {
+      "case": "leaf-user-3454",
+      "order": "BA",
+      "first_label": "short",
+      "second_label": "default",
+      "content": "{\"A\": {\"recall\": 3, \"exactness\": 2, \"attribution\": 2, \"accuracy\": 2, \"usefulness\": 2, \"format\": 2}, \"B\": {\"recall\": 4, \"exactness\": 3, \"attribution\": 4, \"accuracy\": 3, \"usefulness\": 4, \"format\": 4}, \"winner\": \"B\", \"confidence\": \"high\", \"reason\": \"B correctly records that the user reported the PowerShell command restored the window, and it keeps the searchable window title and ID 13660. A misstates the user's message as asking whether to run a script and omits the window identity entirely. B is imperfect in calling the window a task and inferring a minimized/foreground state, but it is substantially more accurate and useful.\"}",
+      "parsed": {
+        "A": {
+          "recall": 3,
+          "exactness": 2,
+          "attribution": 2,
+          "accuracy": 2,
+          "usefulness": 2,
+          "format": 2
+        },
+        "B": {
+          "recall": 4,
+          "exactness": 3,
+          "attribution": 4,
+          "accuracy": 3,
+          "usefulness": 4,
+          "format": 4
+        },
+        "winner": "B",
+        "confidence": "high",
+        "reason": "B correctly records that the user reported the PowerShell command restored the window, and it keeps the searchable window title and ID 13660. A misstates the user's message as asking whether to run a script and omits the window identity entirely. B is imperfect in calling the window a task and inferring a minimized/foreground state, but it is substantially more accurate and useful."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2536,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 2350
+        },
+        "prompt_tokens": 1827,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 4363
+      },
+      "elapsed_s": 22.5
+    },
+    {
+      "case": "leaf-talk-3707",
+      "order": "AB",
+      "first_label": "default",
+      "second_label": "short",
+      "content": "{\"A\": {\"recall\": 4, \"exactness\": 4, \"attribution\": 3, \"accuracy\": 4, \"usefulness\": 4, \"format\": 3}, \"B\": {\"recall\": 3, \"exactness\": 3, \"attribution\": 1, \"accuracy\": 1, \"usefulness\": 2, \"format\": 5}, \"winner\": \"A\", \"confidence\": \"high\", \"reason\": \"A captures the core cause and fix with exact names (`window_control`, `ProtectedWindow`, commit `b5f1a64`) and correctly implies OptChat did the work. B has the `talk:` tag but falsely attributes the log check, restoration, and implementation to the user. A omits the kind tag and some verification details, but B's misattribution and loss of key identifiers make it clearly weaker.\"}",
+      "parsed": {
+        "A": {
+          "recall": 4,
+          "exactness": 4,
+          "attribution": 3,
+          "accuracy": 4,
+          "usefulness": 4,
+          "format": 3
+        },
+        "B": {
+          "recall": 3,
+          "exactness": 3,
+          "attribution": 1,
+          "accuracy": 1,
+          "usefulness": 2,
+          "format": 5
+        },
+        "winner": "A",
+        "confidence": "high",
+        "reason": "A captures the core cause and fix with exact names (`window_control`, `ProtectedWindow`, commit `b5f1a64`) and correctly implies OptChat did the work. B has the `talk:` tag but falsely attributes the log check, restoration, and implementation to the user. A omits the kind tag and some verification details, but B's misattribution and loss of key identifiers make it clearly weaker."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2121,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 2193,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 2048
+        },
+        "total_tokens": 4314
+      },
+      "elapsed_s": 22.64
+    },
+    {
+      "case": "leaf-talk-3707",
+      "order": "BA",
+      "first_label": "short",
+      "second_label": "default",
+      "content": "{\"A\": {\"recall\": 2, \"exactness\": 3, \"attribution\": 1, \"accuracy\": 1, \"usefulness\": 2, \"format\": 5}, \"B\": {\"recall\": 4, \"exactness\": 5, \"attribution\": 3, \"accuracy\": 5, \"usefulness\": 4, \"format\": 3}, \"winner\": \"B\", \"confidence\": \"high\", \"reason\": \"B correctly records that swiftwing's window_control could minimize/close browser windows and that commit b5f1a64 added the ProtectedWindow guard, keeping exact names and the commit id. A falsely credits the user with checking logs, restoring the Vivaldi window and implementing the fix, and omits the cause and commit id. B's only flaw is the missing kind tag.\"}",
+      "parsed": {
+        "A": {
+          "recall": 2,
+          "exactness": 3,
+          "attribution": 1,
+          "accuracy": 1,
+          "usefulness": 2,
+          "format": 5
+        },
+        "B": {
+          "recall": 4,
+          "exactness": 5,
+          "attribution": 3,
+          "accuracy": 5,
+          "usefulness": 4,
+          "format": 3
+        },
+        "winner": "B",
+        "confidence": "high",
+        "reason": "B correctly records that swiftwing's window_control could minimize/close browser windows and that commit b5f1a64 added the ProtectedWindow guard, keeping exact names and the commit id. A falsely credits the user with checking logs, restoring the Vivaldi window and implementing the fix, and omits the cause and commit id. B's only flaw is the missing kind tag."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1452,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 1266
+        },
+        "prompt_tokens": 2193,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 3645
+      },
+      "elapsed_s": 6.47
+    },
+    {
+      "case": "leaf-tool-3709",
+      "order": "AB",
+      "first_label": "default",
+      "second_label": "short",
+      "content": "{\"A\": {\"recall\": 3, \"exactness\": 4, \"attribution\": 3, \"accuracy\": 5, \"usefulness\": 3, \"format\": 2}, \"B\": {\"recall\": 4, \"exactness\": 4, \"attribution\": 1, \"accuracy\": 2, \"usefulness\": 4, \"format\": 3}, \"winner\": \"A\", \"confidence\": \"medium\", \"reason\": \"B recalls more specifics (git status/remote/log, file listings, the swiftwing extension under .pi\\\\agent\\\\extensions), but it wrongly tags the tool call as \\\"talk:\\\" and credits it to the user, which is a serious misattribution and inaccurate. A correctly says OptChat ran a PowerShell command covering the pi-windows-control repo and .pi extensions, but it omits the kind tag, the project path, and the swiftwing name. The attribution/accuracy error in B outweighs its richer detail.\"}",
+      "parsed": {
+        "A": {
+          "recall": 3,
+          "exactness": 4,
+          "attribution": 3,
+          "accuracy": 5,
+          "usefulness": 3,
+          "format": 2
+        },
+        "B": {
+          "recall": 4,
+          "exactness": 4,
+          "attribution": 1,
+          "accuracy": 2,
+          "usefulness": 4,
+          "format": 3
+        },
+        "winner": "A",
+        "confidence": "medium",
+        "reason": "B recalls more specifics (git status/remote/log, file listings, the swiftwing extension under .pi\\agent\\extensions), but it wrongly tags the tool call as \"talk:\" and credits it to the user, which is a serious misattribution and inaccurate. A correctly says OptChat ran a PowerShell command covering the pi-windows-control repo and .pi extensions, but it omits the kind tag, the project path, and the swiftwing name. The attribution/accuracy error in B outweighs its richer detail."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1048,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 832
+        },
+        "prompt_tokens": 1918,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 2966
+      },
+      "elapsed_s": 5.49
+    },
+    {
+      "case": "leaf-tool-3709",
+      "order": "BA",
+      "first_label": "short",
+      "second_label": "default",
+      "content": "{\"A\": {\"recall\": 4, \"exactness\": 4, \"attribution\": 1, \"accuracy\": 2, \"usefulness\": 3, \"format\": 4},\n \"B\": {\"recall\": 3, \"exactness\": 4, \"attribution\": 3, \"accuracy\": 4, \"usefulness\": 3, \"format\": 3},\n \"winner\": \"B\",\n \"confidence\": \"medium\",\n \"reason\": \"A tags the call 'talk:' and credits it to the user, when the input is a tool call by OptChat, so its attribution and accuracy are wrong despite naming swiftwing and the git/file-listing checks. B credits OptChat correctly and stays accurate, though it omits the 'tool:' kind tag and drops the swiftwing name and specific git checks. The misattribution in A outweighs its extra detail.\"}",
+      "parsed": {
+        "A": {
+          "recall": 4,
+          "exactness": 4,
+          "attribution": 1,
+          "accuracy": 2,
+          "usefulness": 3,
+          "format": 4
+        },
+        "B": {
+          "recall": 3,
+          "exactness": 4,
+          "attribution": 3,
+          "accuracy": 4,
+          "usefulness": 3,
+          "format": 3
+        },
+        "winner": "B",
+        "confidence": "medium",
+        "reason": "A tags the call 'talk:' and credits it to the user, when the input is a tool call by OptChat, so its attribution and accuracy are wrong despite naming swiftwing and the git/file-listing checks. B credits OptChat correctly and stays accurate, though it omits the 'tool:' kind tag and drops the swiftwing name and specific git checks. The misattribution in A outweighs its extra detail."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1134,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 940
+        },
+        "prompt_tokens": 1918,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 3052
+      },
+      "elapsed_s": 5.31
+    },
+    {
+      "case": "leaf-echo-3710",
+      "order": "AB",
+      "first_label": "default",
+      "second_label": "short",
+      "content": "{\"A\": {\"recall\": 2, \"exactness\": 2, \"attribution\": 2, \"accuracy\": 3, \"usefulness\": 2, \"format\": 3}, \"B\": {\"recall\": 1, \"exactness\": 2, \"attribution\": 1, \"accuracy\": 1, \"usefulness\": 1, \"format\": 4}, \"winner\": \"A\", \"confidence\": \"medium\", \"reason\": \"Both candidates fail to record the actual findings (commit b5f1a64, remote https://github.com/Ralph-Abejuela/pi-config.git, top-level dirs, extensions list, clean git status), but A at least describes the real action (a PowerShell inspection of pi-windows-control, .pi and the extensions dir) without inventing anything. B tags the echo as \\\"talk:\\\" and fabricates that the user asked whether to check the repos, a question that appears nowhere in the material. A's mis-tagging as \\\"user ran\\\" is wrong too (it is an echo of OptChat's pwsh call), but its core claim is supported.\"}",
+      "parsed": {
+        "A": {
+          "recall": 2,
+          "exactness": 2,
+          "attribution": 2,
+          "accuracy": 3,
+          "usefulness": 2,
+          "format": 3
+        },
+        "B": {
+          "recall": 1,
+          "exactness": 2,
+          "attribution": 1,
+          "accuracy": 1,
+          "usefulness": 1,
+          "format": 4
+        },
+        "winner": "A",
+        "confidence": "medium",
+        "reason": "Both candidates fail to record the actual findings (commit b5f1a64, remote https://github.com/Ralph-Abejuela/pi-config.git, top-level dirs, extensions list, clean git status), but A at least describes the real action (a PowerShell inspection of pi-windows-control, .pi and the extensions dir) without inventing anything. B tags the echo as \"talk:\" and fabricates that the user asked whether to check the repos, a question that appears nowhere in the material. A's mis-tagging as \"user ran\" is wrong too (it is an echo of OptChat's pwsh call), but its core claim is supported."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 908,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 660
+        },
+        "prompt_tokens": 2366,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 3274
+      },
+      "elapsed_s": 4.87
+    },
+    {
+      "case": "leaf-echo-3710",
+      "order": "BA",
+      "first_label": "short",
+      "second_label": "default",
+      "content": "{\"A\": {\"recall\": 1, \"exactness\": 2, \"attribution\": 0, \"accuracy\": 1, \"usefulness\": 1, \"format\": 3}, \"B\": {\"recall\": 3, \"exactness\": 3, \"attribution\": 2, \"accuracy\": 3, \"usefulness\": 3, \"format\": 4}, \"winner\": \"B\", \"confidence\": \"high\", \"reason\": \"A invents a user question (\\\"asked whether to check...\\\") and tags it talk:, though the input is a pwsh tool result showing git status, commits, directory listings and remotes; nothing in the material supports a user question. B correctly describes an inspection of pi-windows-control, its .pi config and extensions, though it should be tagged echo:/tool rather than user and omits concrete details like commit b5f1a64, the origin remote Ralph-Abejuela/pi-config, and listed files.\"}",
+      "parsed": {
+        "A": {
+          "recall": 1,
+          "exactness": 2,
+          "attribution": 0,
+          "accuracy": 1,
+          "usefulness": 1,
+          "format": 3
+        },
+        "B": {
+          "recall": 3,
+          "exactness": 3,
+          "attribution": 2,
+          "accuracy": 3,
+          "usefulness": 3,
+          "format": 4
+        },
+        "winner": "B",
+        "confidence": "high",
+        "reason": "A invents a user question (\"asked whether to check...\") and tags it talk:, though the input is a pwsh tool result showing git status, commits, directory listings and remotes; nothing in the material supports a user question. B correctly describes an inspection of pi-windows-control, its .pi config and extensions, though it should be tagged echo:/tool rather than user and omits concrete details like commit b5f1a64, the origin remote Ralph-Abejuela/pi-config, and listed files."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 555,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 338
+        },
+        "prompt_tokens": 2366,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 2921
+      },
+      "elapsed_s": 3.35
+    },
+    {
+      "case": "leaf-work-1942",
+      "order": "AB",
+      "first_label": "default",
+      "second_label": "short",
+      "content": "{\"A\": {\"recall\": 3, \"exactness\": 3, \"attribution\": 1, \"accuracy\": 3, \"usefulness\": 3, \"format\": 1}, \"B\": {\"recall\": 1, \"exactness\": 2, \"attribution\": 1, \"accuracy\": 2, \"usefulness\": 2, \"format\": 4}, \"winner\": \"A\", \"confidence\": \"high\", \"reason\": \"A names the concrete artifacts (buadive-core/uia/cursor workspace crates, sky sidecar, 2.7MB exe, no dependency swaps) and the typing-corruption finding with the character-by-character workaround, so it is far more searchable and informative than B's vague summary. However A has no kind tag, is slightly over 512 bytes, and overstates by saying the bug was 'fixed' and the crates 'created' (they were copied); B has the right shape but mis-tags a subagent report as 'talk:', falsely credits 'the user', and drops nearly all names and numbers while calling the test 'comprehensive' despite many unverified items. On balance A's content value outweighs its format failures.\"}",
+      "parsed": {
+        "A": {
+          "recall": 3,
+          "exactness": 3,
+          "attribution": 1,
+          "accuracy": 3,
+          "usefulness": 3,
+          "format": 1
+        },
+        "B": {
+          "recall": 1,
+          "exactness": 2,
+          "attribution": 1,
+          "accuracy": 2,
+          "usefulness": 2,
+          "format": 4
+        },
+        "winner": "A",
+        "confidence": "high",
+        "reason": "A names the concrete artifacts (buadive-core/uia/cursor workspace crates, sky sidecar, 2.7MB exe, no dependency swaps) and the typing-corruption finding with the character-by-character workaround, so it is far more searchable and informative than B's vague summary. However A has no kind tag, is slightly over 512 bytes, and overstates by saying the bug was 'fixed' and the crates 'created' (they were copied); B has the right shape but mis-tags a subagent report as 'talk:', falsely credits 'the user', and drops nearly all names and numbers while calling the test 'comprehensive' despite many unverified items. On balance A's content value outweighs its format failures."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1794,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 1530
+        },
+        "prompt_tokens": 3928,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 5722
+      },
+      "elapsed_s": 21.72
+    },
+    {
+      "case": "leaf-work-1942",
+      "order": "BA",
+      "first_label": "short",
+      "second_label": "default",
+      "content": "{\"A\": {\"recall\": 3, \"exactness\": 3, \"attribution\": 1, \"accuracy\": 2, \"usefulness\": 3, \"format\": 4},\n \"B\": {\"recall\": 4, \"exactness\": 4, \"attribution\": 1, \"accuracy\": 4, \"usefulness\": 4, \"format\": 1},\n \"winner\": \"B\",\n \"confidence\": \"medium\",\n \"reason\": \"B keeps searchable specifics (crates buadive-core/buadive-uia/buadive-cursor, type_unicode_text, Win11 Notepad, ~2.7MB exe, no dependency swaps, the character-by-character fix) and stays factual. A tags the report 'talk:' and credits the work to 'the user', which misattributes a subagent report and is unsupported, and it drops all names and numbers. B's flaws are format-only: no kind tag, over the 512-byte ceiling and cut off with an ellipsis, so it still carries more usable memory than A.\"}",
+      "parsed": {
+        "A": {
+          "recall": 3,
+          "exactness": 3,
+          "attribution": 1,
+          "accuracy": 2,
+          "usefulness": 3,
+          "format": 4
+        },
+        "B": {
+          "recall": 4,
+          "exactness": 4,
+          "attribution": 1,
+          "accuracy": 4,
+          "usefulness": 4,
+          "format": 1
+        },
+        "winner": "B",
+        "confidence": "medium",
+        "reason": "B keeps searchable specifics (crates buadive-core/buadive-uia/buadive-cursor, type_unicode_text, Win11 Notepad, ~2.7MB exe, no dependency swaps, the character-by-character fix) and stays factual. A tags the report 'talk:' and credits the work to 'the user', which misattributes a subagent report and is unsupported, and it drops all names and numbers. B's flaws are format-only: no kind tag, over the 512-byte ceiling and cut off with an ellipsis, so it still carries more usable memory than A."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2454,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 2216
+        },
+        "prompt_tokens": 3928,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 6382
+      },
+      "elapsed_s": 12.69
+    },
+    {
+      "case": "leaf-big-487",
+      "order": "AB",
+      "first_label": "default",
+      "second_label": "short",
+      "content": "{\"A\": {\"recall\": 4, \"exactness\": 4, \"attribution\": 3, \"accuracy\": 4, \"usefulness\": 4, \"format\": 3}, \"B\": {\"recall\": 4, \"exactness\": 4, \"attribution\": 5, \"accuracy\": 4, \"usefulness\": 4, \"format\": 5}, \"winner\": \"B\", \"confidence\": \"medium\", \"reason\": \"B correctly tags the line as user: and keeps the user's emphasis (\\\"deeply\\\", \\\"leaving nothing behind\\\"), whereas A omits the required kind tag, hurting attribution and format. A's phrasing (\\\"asked to research\\\") is slightly truer to the directive than B's \\\"Asked whether to\\\", which mildly misreads the order as a question, but B's tag and fidelity to the user's wording outweigh that. Both drop \\\"search engines\\\", \\\"what is already built\\\", and the loaded hyperresearch skill.\"}",
+      "parsed": {
+        "A": {
+          "recall": 4,
+          "exactness": 4,
+          "attribution": 3,
+          "accuracy": 4,
+          "usefulness": 4,
+          "format": 3
+        },
+        "B": {
+          "recall": 4,
+          "exactness": 4,
+          "attribution": 5,
+          "accuracy": 4,
+          "usefulness": 4,
+          "format": 5
+        },
+        "winner": "B",
+        "confidence": "medium",
+        "reason": "B correctly tags the line as user: and keeps the user's emphasis (\"deeply\", \"leaving nothing behind\"), whereas A omits the required kind tag, hurting attribution and format. A's phrasing (\"asked to research\") is slightly truer to the directive than B's \"Asked whether to\", which mildly misreads the order as a question, but B's tag and fidelity to the user's wording outweigh that. Both drop \"search engines\", \"what is already built\", and the loaded hyperresearch skill."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1194,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 978
+        },
+        "prompt_tokens": 8531,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 9725
+      },
+      "elapsed_s": 6.41
+    },
+    {
+      "case": "leaf-big-487",
+      "order": "BA",
+      "first_label": "short",
+      "second_label": "default",
+      "content": "{\"A\": {\"recall\": 4, \"exactness\": 4, \"attribution\": 5, \"accuracy\": 3, \"usefulness\": 4, \"format\": 5}, \"B\": {\"recall\": 4, \"exactness\": 4, \"attribution\": 4, \"accuracy\": 5, \"usefulness\": 4, \"format\": 3}, \"winner\": \"B\", \"confidence\": \"medium\", \"reason\": \"Both keep the substance (all methods to gather data from a Figma doc to build a design; search GitHub, GitLab, Codeberg, Reddit, blogs, Hacker News; leave nothing behind), though both drop \\\"search engines\\\" and \\\"what is already built\\\". A turns the user's directive into a question (\\\"Asked whether to research\\\"), misstating the speech act of the user's words, which matter most; B correctly records it as an order (\\\"asked to research ... with no sources left unexplored\\\"). B's only flaw is the missing explicit \\\"user:\\\" tag, mitigated because \\\"asked to\\\" still makes the speaker clear.\"}",
+      "parsed": {
+        "A": {
+          "recall": 4,
+          "exactness": 4,
+          "attribution": 5,
+          "accuracy": 3,
+          "usefulness": 4,
+          "format": 5
+        },
+        "B": {
+          "recall": 4,
+          "exactness": 4,
+          "attribution": 4,
+          "accuracy": 5,
+          "usefulness": 4,
+          "format": 3
+        },
+        "winner": "B",
+        "confidence": "medium",
+        "reason": "Both keep the substance (all methods to gather data from a Figma doc to build a design; search GitHub, GitLab, Codeberg, Reddit, blogs, Hacker News; leave nothing behind), though both drop \"search engines\" and \"what is already built\". A turns the user's directive into a question (\"Asked whether to research\"), misstating the speech act of the user's words, which matter most; B correctly records it as an order (\"asked to research ... with no sources left unexplored\"). B's only flaw is the missing explicit \"user:\" tag, mitigated because \"asked to\" still makes the speaker clear."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 4336,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 4091
+        },
+        "prompt_tokens": 8531,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 12867
+      },
+      "elapsed_s": 33.78
+    },
+    {
+      "case": "merge-l1-88",
+      "order": "AB",
+      "first_label": "default",
+      "second_label": "short",
+      "content": "{\"A\": {\"recall\": 5, \"exactness\": 4, \"attribution\": 4, \"accuracy\": 4, \"usefulness\": 5, \"format\": 5}, \"B\": {\"recall\": 2, \"exactness\": 3, \"attribution\": 1, \"accuracy\": 1, \"usefulness\": 1, \"format\": 5}, \"winner\": \"A\", \"confidence\": \"high\", \"reason\": \"A faithfully preserves the model GA65H, the stuck Restarting state, working mouse/backlight, lid-cycle behavior, failed power/Ctrl+Alt+Del/battery/unplug attempts, no reset pinhole, and the pagefile and troubleshooting advice. B invents a hardware/firmware diagnosis, claims battery removal is unnecessary, and recommends repair or replacement, none of which is supported. B also omits nearly all of the troubleshooting history, while A is only slightly loose in saying the lid cycle 'triggers restart'.\"}",
+      "parsed": {
+        "A": {
+          "recall": 5,
+          "exactness": 4,
+          "attribution": 4,
+          "accuracy": 4,
+          "usefulness": 5,
+          "format": 5
+        },
+        "B": {
+          "recall": 2,
+          "exactness": 3,
+          "attribution": 1,
+          "accuracy": 1,
+          "usefulness": 1,
+          "format": 5
+        },
+        "winner": "A",
+        "confidence": "high",
+        "reason": "A faithfully preserves the model GA65H, the stuck Restarting state, working mouse/backlight, lid-cycle behavior, failed power/Ctrl+Alt+Del/battery/unplug attempts, no reset pinhole, and the pagefile and troubleshooting advice. B invents a hardware/firmware diagnosis, claims battery removal is unnecessary, and recommends repair or replacement, none of which is supported. B also omits nearly all of the troubleshooting history, while A is only slightly loose in saying the lid cycle 'triggers restart'."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1174,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 955
+        },
+        "prompt_tokens": 1851,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 3025
+      },
+      "elapsed_s": 10.45
+    },
+    {
+      "case": "merge-l1-88",
+      "order": "BA",
+      "first_label": "short",
+      "second_label": "default",
+      "content": "{\"A\": {\"recall\": 1, \"exactness\": 2, \"attribution\": 1, \"accuracy\": 0, \"usefulness\": 1, \"format\": 5}, \"B\": {\"recall\": 4, \"exactness\": 4, \"attribution\": 5, \"accuracy\": 4, \"usefulness\": 5, \"format\": 5}, \"winner\": \"B\", \"confidence\": \"high\", \"reason\": \"B keeps the GA65H model, the restarting-screen symptoms, hardware controls, failed steps, no reset pinhole, pagefile setting, and the follow-up advice. A omits most of that and invents a power-management/firmware diagnosis plus repair advice and the claim that battery removal is unnecessary, none of which appears in the material. B has only minor compression issues, such as describing the lid close/open behavior as \\\"triggers restart.\\\"\"}",
+      "parsed": {
+        "A": {
+          "recall": 1,
+          "exactness": 2,
+          "attribution": 1,
+          "accuracy": 0,
+          "usefulness": 1,
+          "format": 5
+        },
+        "B": {
+          "recall": 4,
+          "exactness": 4,
+          "attribution": 5,
+          "accuracy": 4,
+          "usefulness": 5,
+          "format": 5
+        },
+        "winner": "B",
+        "confidence": "high",
+        "reason": "B keeps the GA65H model, the restarting-screen symptoms, hardware controls, failed steps, no reset pinhole, pagefile setting, and the follow-up advice. A omits most of that and invents a power-management/firmware diagnosis plus repair advice and the claim that battery removal is unnecessary, none of which appears in the material. B has only minor compression issues, such as describing the lid close/open behavior as \"triggers restart.\""
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2673,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 2470
+        },
+        "prompt_tokens": 1851,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 4524
+      },
+      "elapsed_s": 26.05
+    },
+    {
+      "case": "merge-l2-989",
+      "order": "AB",
+      "first_label": "default",
+      "second_label": "short",
+      "content": "{\"A\": {\"recall\": 3, \"exactness\": 3, \"attribution\": 2, \"accuracy\": 4, \"usefulness\": 3, \"format\": 4}, \"B\": {\"recall\": 2, \"exactness\": 5, \"attribution\": 3, \"accuracy\": 5, \"usefulness\": 3, \"format\": 1}, \"winner\": \"A\", \"confidence\": \"medium\", \"reason\": \"A is a real summary covering both pwsh calls (agent-directory listing, optchat path search, 80 lines of storage.md, and extracting task/input/system prompts from JSON files and logs), but it wrongly tags the tool calls as \\\"user:\\\" and drops every concrete name (no .pi paths, pi-optchat/docs/storage.md, llm-endpoint, or prompt file names). B keeps the first command verbatim and searchable, but it is not a summary at all: it opens with the meta placeholder \\\"(not summarized: zoom it)\\\", dumps raw JSON, and loses the entire second tool call (the llm-endpoint prompt-extraction script). Format failure and half the material missing outweigh B's exactness, so A wins despite its misattribution.\"}",
+      "parsed": {
+        "A": {
+          "recall": 3,
+          "exactness": 3,
+          "attribution": 2,
+          "accuracy": 4,
+          "usefulness": 3,
+          "format": 4
+        },
+        "B": {
+          "recall": 2,
+          "exactness": 5,
+          "attribution": 3,
+          "accuracy": 5,
+          "usefulness": 3,
+          "format": 1
+        },
+        "winner": "A",
+        "confidence": "medium",
+        "reason": "A is a real summary covering both pwsh calls (agent-directory listing, optchat path search, 80 lines of storage.md, and extracting task/input/system prompts from JSON files and logs), but it wrongly tags the tool calls as \"user:\" and drops every concrete name (no .pi paths, pi-optchat/docs/storage.md, llm-endpoint, or prompt file names). B keeps the first command verbatim and searchable, but it is not a summary at all: it opens with the meta placeholder \"(not summarized: zoom it)\", dumps raw JSON, and loses the entire second tool call (the llm-endpoint prompt-extraction script). Format failure and half the material missing outweigh B's exactness, so A wins despite its misattribution."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 3202,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 2931
+        },
+        "prompt_tokens": 2039,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 5241
+      },
+      "elapsed_s": 13.73
+    },
+    {
+      "case": "merge-l2-989",
+      "order": "BA",
+      "first_label": "short",
+      "second_label": "default",
+      "content": "{\"A\": {\"recall\": 2, \"exactness\": 4, \"attribution\": 5, \"accuracy\": 5, \"usefulness\": 2, \"format\": 1}, \"B\": {\"recall\": 4, \"exactness\": 4, \"attribution\": 1, \"accuracy\": 3, \"usefulness\": 4, \"format\": 5}, \"winner\": \"B\", \"confidence\": \"medium\", \"reason\": \"B captures both tool calls' main actions: inspecting agent directories, searching optchat-related paths, reading 80 lines of storage.md, and extracting task/input/system-prompt data from JSON files and logs. A preserves the exact first pwsh command but omits the entire second call, begins with the meta placeholder \\\"(not summarized: zoom it)\\\", and reads as raw command text rather than a memory line. B's serious flaw is mislabeling the tool actions as \\\"user:\\\" instead of \\\"tool:\\\", but its overall recall and format are stronger.\"}",
+      "parsed": {
+        "A": {
+          "recall": 2,
+          "exactness": 4,
+          "attribution": 5,
+          "accuracy": 5,
+          "usefulness": 2,
+          "format": 1
+        },
+        "B": {
+          "recall": 4,
+          "exactness": 4,
+          "attribution": 1,
+          "accuracy": 3,
+          "usefulness": 4,
+          "format": 5
+        },
+        "winner": "B",
+        "confidence": "medium",
+        "reason": "B captures both tool calls' main actions: inspecting agent directories, searching optchat-related paths, reading 80 lines of storage.md, and extracting task/input/system-prompt data from JSON files and logs. A preserves the exact first pwsh command but omits the entire second call, begins with the meta placeholder \"(not summarized: zoom it)\", and reads as raw command text rather than a memory line. B's serious flaw is mislabeling the tool actions as \"user:\" instead of \"tool:\", but its overall recall and format are stronger."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 9617,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 9394
+        },
+        "prompt_tokens": 2039,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 11656
+      },
+      "elapsed_s": 41.45
+    },
+    {
+      "case": "merge-l3-487",
+      "order": "AB",
+      "first_label": "default",
+      "second_label": "short",
+      "content": "{\"A\": {\"recall\": 2, \"exactness\": 3, \"attribution\": 3, \"accuracy\": 3, \"usefulness\": 2, \"format\": 4}, \"B\": {\"recall\": 3, \"exactness\": 4, \"attribution\": 2, \"accuracy\": 3, \"usefulness\": 4, \"format\": 4}, \"winner\": \"B\", \"confidence\": \"high\", \"reason\": \"B preserves the central facts\u2014benchmark table, 55% prompt-token reduction, longer answers and lost speaker tags\u2014plus the PowerShell and JSON prompt-file work, while A reduces these to vague gestures. B has a real attribution flaw: 'noting' makes the user the source of the 55% finding, which came from the talk reply, and it omits the 'on small chats' qualifier and the user's follow-up about summary quality. Even with those flaws, B is substantially more searchable and informative.\"}",
+      "parsed": {
+        "A": {
+          "recall": 2,
+          "exactness": 3,
+          "attribution": 3,
+          "accuracy": 3,
+          "usefulness": 2,
+          "format": 4
+        },
+        "B": {
+          "recall": 3,
+          "exactness": 4,
+          "attribution": 2,
+          "accuracy": 3,
+          "usefulness": 4,
+          "format": 4
+        },
+        "winner": "B",
+        "confidence": "high",
+        "reason": "B preserves the central facts\u2014benchmark table, 55% prompt-token reduction, longer answers and lost speaker tags\u2014plus the PowerShell and JSON prompt-file work, while A reduces these to vague gestures. B has a real attribution flaw: 'noting' makes the user the source of the 55% finding, which came from the talk reply, and it omits the 'on small chats' qualifier and the user's follow-up about summary quality. Even with those flaws, B is substantially more searchable and informative."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2695,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 2479
+        },
+        "prompt_tokens": 1771,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 4466
+      },
+      "elapsed_s": 11.62
+    },
+    {
+      "case": "merge-l3-487",
+      "order": "BA",
+      "first_label": "short",
+      "second_label": "default",
+      "content": "{\"A\": {\"recall\": 4, \"exactness\": 5, \"attribution\": 3, \"accuracy\": 4, \"usefulness\": 4, \"format\": 5}, \"B\": {\"recall\": 2, \"exactness\": 4, \"attribution\": 4, \"accuracy\": 3, \"usefulness\": 2, \"format\": 5}, \"winner\": \"A\", \"confidence\": \"high\", \"reason\": \"A keeps the concrete finding (short system prompt cut prompt tokens by 55%, increased answer length, lost speaker tags) and the three-execution-mode comparison, while B drops the number and the result entirely, leaving only a vague 'benchmark table quality' remark. Both omit the user's second question about summary quality and the four component names, but A's loss is smaller. A's only flaw is loosely crediting the 55% finding to the user's asking rather than to OptChat's reply.\"}",
+      "parsed": {
+        "A": {
+          "recall": 4,
+          "exactness": 5,
+          "attribution": 3,
+          "accuracy": 4,
+          "usefulness": 4,
+          "format": 5
+        },
+        "B": {
+          "recall": 2,
+          "exactness": 4,
+          "attribution": 4,
+          "accuracy": 3,
+          "usefulness": 2,
+          "format": 5
+        },
+        "winner": "A",
+        "confidence": "high",
+        "reason": "A keeps the concrete finding (short system prompt cut prompt tokens by 55%, increased answer length, lost speaker tags) and the three-execution-mode comparison, while B drops the number and the result entirely, leaving only a vague 'benchmark table quality' remark. Both omit the user's second question about summary quality and the four component names, but A's loss is smaller. A's only flaw is loosely crediting the 55% finding to the user's asking rather than to OptChat's reply."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1498,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 1287
+        },
+        "prompt_tokens": 1771,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 3269
+      },
+      "elapsed_s": 7.37
+    },
+    {
+      "case": "live-capture",
+      "order": "AB",
+      "first_label": "default",
+      "second_label": "short",
+      "content": "{\"A\": {\"recall\": 3, \"exactness\": 4, \"attribution\": 4, \"accuracy\": 4, \"usefulness\": 4, \"format\": 4}, \"B\": {\"recall\": 2, \"exactness\": 2, \"attribution\": 3, \"accuracy\": 2, \"usefulness\": 3, \"format\": 4}, \"winner\": \"A\", \"confidence\": \"high\", \"reason\": \"A keeps the specific filenames merge.json/merge-s.json and accurately says pwsh verified their keys and edited shim.py to fix the normalization cap. B drops those filenames and recasts the work as executing a 'merge script' to fix 'normalization caps,' which is not supported by the material (the command ran tools\\\\probe-compaction.py merge.json). Both omit the shim.py echo details and the 34927/32768 context error, but A is more exact and searchable.\"}",
+      "parsed": {
+        "A": {
+          "recall": 3,
+          "exactness": 4,
+          "attribution": 4,
+          "accuracy": 4,
+          "usefulness": 4,
+          "format": 4
+        },
+        "B": {
+          "recall": 2,
+          "exactness": 2,
+          "attribution": 3,
+          "accuracy": 2,
+          "usefulness": 3,
+          "format": 4
+        },
+        "winner": "A",
+        "confidence": "high",
+        "reason": "A keeps the specific filenames merge.json/merge-s.json and accurately says pwsh verified their keys and edited shim.py to fix the normalization cap. B drops those filenames and recasts the work as executing a 'merge script' to fix 'normalization caps,' which is not supported by the material (the command ran tools\\probe-compaction.py merge.json). Both omit the shim.py echo details and the 34927/32768 context error, but A is more exact and searchable."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 7215,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 7001
+        },
+        "prompt_tokens": 1946,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 9161
+      },
+      "elapsed_s": 26.84
+    },
+    {
+      "case": "live-capture",
+      "order": "BA",
+      "first_label": "short",
+      "second_label": "default",
+      "content": "{\"A\": {\"recall\": 3, \"exactness\": 3, \"attribution\": 3, \"accuracy\": 3, \"usefulness\": 3, \"format\": 3},\n \"B\": {\"recall\": 3, \"exactness\": 5, \"attribution\": 3, \"accuracy\": 5, \"usefulness\": 4, \"format\": 2},\n \"winner\": \"B\",\n \"confidence\": \"high\",\n \"reason\": \"B copies merge.json/merge-s.json and 'normalization cap' exactly and accurately says pwsh verified keys and edited shim.py; A instead calls it a 'merge script' and says it fixed 'normalization caps', which mischaracterizes the probe script and edit. Both omit the echo details and the 34927-token context error, but B is more exact and useful; A is only marginally better tagged with 'tool pwsh'.\"}",
+      "parsed": {
+        "A": {
+          "recall": 3,
+          "exactness": 3,
+          "attribution": 3,
+          "accuracy": 3,
+          "usefulness": 3,
+          "format": 3
+        },
+        "B": {
+          "recall": 3,
+          "exactness": 5,
+          "attribution": 3,
+          "accuracy": 5,
+          "usefulness": 4,
+          "format": 2
+        },
+        "winner": "B",
+        "confidence": "high",
+        "reason": "B copies merge.json/merge-s.json and 'normalization cap' exactly and accurately says pwsh verified keys and edited shim.py; A instead calls it a 'merge script' and says it fixed 'normalization caps', which mischaracterizes the probe script and edit. Both omit the echo details and the 34927-token context error, but B is more exact and useful; A is only marginally better tagged with 'tool pwsh'."
+      },
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2627,
+        "completion_tokens_details": {
+          "audio_tokens": 0,
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 1946,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 768
+        },
+        "total_tokens": 4573
+      },
+      "elapsed_s": 10.71
+    }
+  ]
+}

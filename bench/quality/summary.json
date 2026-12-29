@@ -1,0 +1,635 @@
+{
+  "labels": [
+    "default",
+    "short"
+  ],
+  "wins": {
+    "default": 17,
+    "short": 3
+  },
+  "ties": 0,
+  "means": {
+    "default": {
+      "recall": 3.4,
+      "exactness": 3.7,
+      "attribution": 2.95,
+      "accuracy": 3.85,
+      "usefulness": 3.55,
+      "format": 3.4
+    },
+    "short": {
+      "recall": 2.55,
+      "exactness": 3.2,
+      "attribution": 2.05,
+      "accuracy": 2.3,
+      "usefulness": 2.55,
+      "format": 3.75
+    }
+  },
+  "overall": {
+    "default": 3.48,
+    "short": 2.73
+  },
+  "per_case": {
+    "leaf-user-3454": {
+      "winners": {
+        "AB": "default",
+        "BA": "default"
+      },
+      "scores": {
+        "default": {
+          "recall": [
+            4,
+            4
+          ],
+          "exactness": [
+            3,
+            3
+          ],
+          "attribution": [
+            4,
+            4
+          ],
+          "accuracy": [
+            4,
+            3
+          ],
+          "usefulness": [
+            4,
+            4
+          ],
+          "format": [
+            4,
+            4
+          ]
+        },
+        "short": {
+          "recall": [
+            2,
+            3
+          ],
+          "exactness": [
+            3,
+            2
+          ],
+          "attribution": [
+            1,
+            2
+          ],
+          "accuracy": [
+            2,
+            2
+          ],
+          "usefulness": [
+            2,
+            2
+          ],
+          "format": [
+            3,
+            2
+          ]
+        }
+      }
+    },
+    "leaf-talk-3707": {
+      "winners": {
+        "AB": "default",
+        "BA": "default"
+      },
+      "scores": {
+        "default": {
+          "recall": [
+            4,
+            4
+          ],
+          "exactness": [
+            4,
+            5
+          ],
+          "attribution": [
+            3,
+            3
+          ],
+          "accuracy": [
+            4,
+            5
+          ],
+          "usefulness": [
+            4,
+            4
+          ],
+          "format": [
+            3,
+            3
+          ]
+        },
+        "short": {
+          "recall": [
+            3,
+            2
+          ],
+          "exactness": [
+            3,
+            3
+          ],
+          "attribution": [
+            1,
+            1
+          ],
+          "accuracy": [
+            1,
+            1
+          ],
+          "usefulness": [
+            2,
+            2
+          ],
+          "format": [
+            5,
+            5
+          ]
+        }
+      }
+    },
+    "leaf-tool-3709": {
+      "winners": {
+        "AB": "default",
+        "BA": "default"
+      },
+      "scores": {
+        "default": {
+          "recall": [
+            3,
+            3
+          ],
+          "exactness": [
+            4,
+            4
+          ],
+          "attribution": [
+            3,
+            3
+          ],
+          "accuracy": [
+            5,
+            4
+          ],
+          "usefulness": [
+            3,
+            3
+          ],
+          "format": [
+            2,
+            3
+          ]
+        },
+        "short": {
+          "recall": [
+            4,
+            4
+          ],
+          "exactness": [
+            4,
+            4
+          ],
+          "attribution": [
+            1,
+            1
+          ],
+          "accuracy": [
+            2,
+            2
+          ],
+          "usefulness": [
+            4,
+            3
+          ],
+          "format": [
+            3,
+            4
+          ]
+        }
+      }
+    },
+    "leaf-echo-3710": {
+      "winners": {
+        "AB": "default",
+        "BA": "default"
+      },
+      "scores": {
+        "default": {
+          "recall": [
+            2,
+            3
+          ],
+          "exactness": [
+            2,
+            3
+          ],
+          "attribution": [
+            2,
+            2
+          ],
+          "accuracy": [
+            3,
+            3
+          ],
+          "usefulness": [
+            2,
+            3
+          ],
+          "format": [
+            3,
+            4
+          ]
+        },
+        "short": {
+          "recall": [
+            1,
+            1
+          ],
+          "exactness": [
+            2,
+            2
+          ],
+          "attribution": [
+            1,
+            0
+          ],
+          "accuracy": [
+            1,
+            1
+          ],
+          "usefulness": [
+            1,
+            1
+          ],
+          "format": [
+            4,
+            3
+          ]
+        }
+      }
+    },
+    "leaf-work-1942": {
+      "winners": {
+        "AB": "default",
+        "BA": "default"
+      },
+      "scores": {
+        "default": {
+          "recall": [
+            3,
+            4
+          ],
+          "exactness": [
+            3,
+            4
+          ],
+          "attribution": [
+            1,
+            1
+          ],
+          "accuracy": [
+            3,
+            4
+          ],
+          "usefulness": [
+            3,
+            4
+          ],
+          "format": [
+            1,
+            1
+          ]
+        },
+        "short": {
+          "recall": [
+            1,
+            3
+          ],
+          "exactness": [
+            2,
+            3
+          ],
+          "attribution": [
+            1,
+            1
+          ],
+          "accuracy": [
+            2,
+            2
+          ],
+          "usefulness": [
+            2,
+            3
+          ],
+          "format": [
+            4,
+            4
+          ]
+        }
+      }
+    },
+    "leaf-big-487": {
+      "winners": {
+        "AB": "short",
+        "BA": "default"
+      },
+      "scores": {
+        "default": {
+          "recall": [
+            4,
+            4
+          ],
+          "exactness": [
+            4,
+            4
+          ],
+          "attribution": [
+            3,
+            4
+          ],
+          "accuracy": [
+            4,
+            5
+          ],
+          "usefulness": [
+            4,
+            4
+          ],
+          "format": [
+            3,
+            3
+          ]
+        },
+        "short": {
+          "recall": [
+            4,
+            4
+          ],
+          "exactness": [
+            4,
+            4
+          ],
+          "attribution": [
+            5,
+            5
+          ],
+          "accuracy": [
+            4,
+            3
+          ],
+          "usefulness": [
+            4,
+            4
+          ],
+          "format": [
+            5,
+            5
+          ]
+        }
+      }
+    },
+    "merge-l1-88": {
+      "winners": {
+        "AB": "default",
+        "BA": "default"
+      },
+      "scores": {
+        "default": {
+          "recall": [
+            5,
+            4
+          ],
+          "exactness": [
+            4,
+            4
+          ],
+          "attribution": [
+            4,
+            5
+          ],
+          "accuracy": [
+            4,
+            4
+          ],
+          "usefulness": [
+            5,
+            5
+          ],
+          "format": [
+            5,
+            5
+          ]
+        },
+        "short": {
+          "recall": [
+            2,
+            1
+          ],
+          "exactness": [
+            3,
+            2
+          ],
+          "attribution": [
+            1,
+            1
+          ],
+          "accuracy": [
+            1,
+            0
+          ],
+          "usefulness": [
+            1,
+            1
+          ],
+          "format": [
+            5,
+            5
+          ]
+        }
+      }
+    },
+    "merge-l2-989": {
+      "winners": {
+        "AB": "default",
+        "BA": "default"
+      },
+      "scores": {
+        "default": {
+          "recall": [
+            3,
+            4
+          ],
+          "exactness": [
+            3,
+            4
+          ],
+          "attribution": [
+            2,
+            1
+          ],
+          "accuracy": [
+            4,
+            3
+          ],
+          "usefulness": [
+            3,
+            4
+          ],
+          "format": [
+            4,
+            5
+          ]
+        },
+        "short": {
+          "recall": [
+            2,
+            2
+          ],
+          "exactness": [
+            5,
+            4
+          ],
+          "attribution": [
+            3,
+            5
+          ],
+          "accuracy": [
+            5,
+            5
+          ],
+          "usefulness": [
+            3,
+            2
+          ],
+          "format": [
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "merge-l3-487": {
+      "winners": {
+        "AB": "short",
+        "BA": "short"
+      },
+      "scores": {
+        "default": {
+          "recall": [
+            2,
+            2
+          ],
+          "exactness": [
+            3,
+            4
+          ],
+          "attribution": [
+            3,
+            4
+          ],
+          "accuracy": [
+            3,
+            3
+          ],
+          "usefulness": [
+            2,
+            2
+          ],
+          "format": [
+            4,
+            5
+          ]
+        },
+        "short": {
+          "recall": [
+            3,
+            4
+          ],
+          "exactness": [
+            4,
+            5
+          ],
+          "attribution": [
+            2,
+            3
+          ],
+          "accuracy": [
+            3,
+            4
+          ],
+          "usefulness": [
+            4,
+            4
+          ],
+          "format": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "live-capture": {
+      "winners": {
+        "AB": "default",
+        "BA": "default"
+      },
+      "scores": {
+        "default": {
+          "recall": [
+            3,
+            3
+          ],
+          "exactness": [
+            4,
+            5
+          ],
+          "attribution": [
+            4,
+            3
+          ],
+          "accuracy": [
+            4,
+            5
+          ],
+          "usefulness": [
+            4,
+            4
+          ],
+          "format": [
+            4,
+            2
+          ]
+        },
+        "short": {
+          "recall": [
+            2,
+            3
+          ],
+          "exactness": [
+            2,
+            3
+          ],
+          "attribution": [
+            3,
+            3
+          ],
+          "accuracy": [
+            2,
+            3
+          ],
+          "usefulness": [
+            3,
+            3
+          ],
+          "format": [
+            4,
+            3
+          ]
+        }
+      }
+    }
+  }
+}

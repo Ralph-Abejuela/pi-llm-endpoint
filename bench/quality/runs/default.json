@@ -1,0 +1,242 @@
+{
+  "label": "default",
+  "created": "2026-12-29T12:11:32",
+  "model": "qwen3.5-4b",
+  "normalize": {
+    "enabled": true,
+    "match": [
+      "compaction"
+    ],
+    "max_bytes": 640,
+    "max_output_tokens": 256,
+    "copy_share": 0.6,
+    "copy_run": 200,
+    "reshape": true,
+    "temperature": 0.0,
+    "retry_temperature": 0.3,
+    "stop": [
+      "\n"
+    ],
+    "fastpath": true
+  },
+  "backend": {
+    "context": 40960,
+    "parallel": 1
+  },
+  "cases": {
+    "leaf-user-3454": {
+      "status": 200,
+      "text": "user reported that a PowerShell command successfully restored a task named \"Decommissioning Portal - Vivaldi\" (ID 13660) to a visible, foreground state after it had been minimized.",
+      "bytes": 180,
+      "ms": 7213,
+      "usage": {
+        "completion_tokens": 44,
+        "prompt_tokens": 1211,
+        "total_tokens": 1255,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "log": [
+        "2026-12-29 12:11:09 request model=qwen3.5-4b stream=False max_tokens=256 temp=0.0 messages=2 chars=9836 system=0",
+        "2026-12-29 12:11:09 fastpath: skipped (over budget)",
+        "2026-12-29 12:11:09 starting backend: C:\\Users\\ExWaltzPC\\.lmstudio\\extensions\\backends\\llama.cpp-win-x86_64-amd-rocm-avx2-2.21.0\\llama-server.exe -m C:\\Users\\ExWaltzPC\\Documents\\models\\Qwen3.5-4B-Q4_K_M.gguf --alias qwen3.5-4b --host 127.0.0.1 --port 18091 -ngl 99 -c 40960 -np 1 -fa on -ctk f16 -ctv f16 -t 8 --jinja --no-webui -ub 2048 -kvu",
+        "2026-12-29 12:11:15 backend ready in 5.4s on port 18091 (pid 22688)",
+        "2026-12-29 12:11:15 warmup finished with status 200",
+        "2026-12-29 12:11:15 serving after 5.5s total",
+        "2026-12-29 12:11:15 trim: dropped 4915 chars of view (reshaped)",
+        "2026-12-29 12:11:16 normalize: accepted 180 bytes",
+        "2026-12-29 12:11:16 normalize: served in 1.27s"
+      ]
+    },
+    "leaf-talk-3707": {
+      "status": 200,
+      "text": "asked to investigate why swiftwing was hiding the Vivaldi window, identified that `window_control` calls could minimize or close browser windows, and implemented commit b5f1a64 to add a ProtectedWindow list that blocks minimize/close on browser processes and automatically restores hidden browser windows.",
+      "bytes": 305,
+      "ms": 1161,
+      "usage": {
+        "completion_tokens": 60,
+        "prompt_tokens": 1567,
+        "total_tokens": 1627,
+        "prompt_tokens_details": {
+          "cached_tokens": 831
+        }
+      },
+      "log": [
+        "2026-12-29 12:11:16 request model=qwen3.5-4b stream=False max_tokens=256 temp=0.0 messages=2 chars=13122 system=0",
+        "2026-12-29 12:11:16 fastpath: skipped (over budget)",
+        "2026-12-29 12:11:16 trim: dropped 6659 chars of view (reshaped)",
+        "2026-12-29 12:11:17 normalize: accepted 305 bytes",
+        "2026-12-29 12:11:17 normalize: served in 1.16s"
+      ]
+    },
+    "leaf-tool-3709": {
+      "status": 200,
+      "text": "OptChat executed a PowerShell command to inspect the project directory structure, git repositories, and extension folders for the pi-windows-control and .pi agent extensions.",
+      "bytes": 174,
+      "ms": 683,
+      "usage": {
+        "completion_tokens": 31,
+        "prompt_tokens": 1283,
+        "total_tokens": 1314,
+        "prompt_tokens_details": {
+          "cached_tokens": 831
+        }
+      },
+      "log": [
+        "2026-12-29 12:11:17 request model=qwen3.5-4b stream=False max_tokens=256 temp=0.0 messages=2 chars=11609 system=0",
+        "2026-12-29 12:11:17 fastpath: skipped (over budget)",
+        "2026-12-29 12:11:17 trim: dropped 6659 chars of view (reshaped)",
+        "2026-12-29 12:11:18 normalize: accepted 174 bytes",
+        "2026-12-29 12:11:18 normalize: served in 0.67s"
+      ]
+    },
+    "leaf-echo-3710": {
+      "status": 200,
+      "text": "user ran PowerShell to inspect the pi-windows-control project and its .pi configuration and extensions, confirming the repository state, recent commits, directory structure, and remote origin details.",
+      "bytes": 200,
+      "ms": 951,
+      "usage": {
+        "completion_tokens": 35,
+        "prompt_tokens": 1687,
+        "total_tokens": 1722,
+        "prompt_tokens_details": {
+          "cached_tokens": 831
+        }
+      },
+      "log": [
+        "2026-12-29 12:11:18 request model=qwen3.5-4b stream=False max_tokens=256 temp=0.0 messages=2 chars=12915 system=0",
+        "2026-12-29 12:11:18 fastpath: skipped (over budget)",
+        "2026-12-29 12:11:18 trim: dropped 6659 chars of view (reshaped)",
+        "2026-12-29 12:11:19 normalize: accepted 200 bytes",
+        "2026-12-29 12:11:19 normalize: served in 0.93s"
+      ]
+    },
+    "leaf-work-1942": {
+      "status": 200,
+      "text": "The Rust sky sidecar project was built successfully with a passing smoke test, involving the creation of workspace crates for buadive-core, buadive-uia, and buadive-cursor, and the sidecar itself. The build resolved dependencies without swaps and produced a 2.7MB executable. The smoke test verified core interactions including opening files, typing text, capturing screenshots, and handling UI state changes, while revealing a critical corruption bug in the `type_unicode_text` function on Win11 Notepad that was fixed by switching to character-by-character input with delays\u2026",
+      "bytes": 579,
+      "ms": 3163,
+      "usage": {
+        "completion_tokens": 151,
+        "prompt_tokens": 3269,
+        "total_tokens": 3420,
+        "prompt_tokens_details": {
+          "cached_tokens": 831
+        }
+      },
+      "log": [
+        "2026-12-29 12:11:19 request model=qwen3.5-4b stream=False max_tokens=256 temp=0.0 messages=2 chars=12875 system=0",
+        "2026-12-29 12:11:19 fastpath: skipped (over budget)",
+        "2026-12-29 12:11:19 trim: dropped 1116 chars of view (reshaped)",
+        "2026-12-29 12:11:22 normalize: cut at budget (579 bytes)",
+        "2026-12-29 12:11:22 normalize: served in 3.15s"
+      ]
+    },
+    "leaf-big-487": {
+      "status": 200,
+      "text": "asked to research all methods for gathering data from Figma docs to build designs, searching GitHub, GitLab, Codeberg, Reddit, blogs, and Hacker News, with no sources left unexplored.",
+      "bytes": 183,
+      "ms": 4960,
+      "usage": {
+        "completion_tokens": 43,
+        "prompt_tokens": 8042,
+        "total_tokens": 8085,
+        "prompt_tokens_details": {
+          "cached_tokens": 831
+        }
+      },
+      "log": [
+        "2026-12-29 12:11:22 request model=qwen3.5-4b stream=False max_tokens=256 temp=0.0 messages=2 chars=30927 system=0",
+        "2026-12-29 12:11:22 fastpath: skipped (raw payload)",
+        "2026-12-29 12:11:22 trim: dropped -73 chars of view (reshaped)",
+        "2026-12-29 12:11:27 normalize: accepted 183 bytes",
+        "2026-12-29 12:11:27 normalize: served in 4.93s"
+      ]
+    },
+    "merge-l1-88": {
+      "status": 200,
+      "text": "user: GA65H laptop stuck on \"Restarting\" screen with mouse and backlight control; lid close/open triggers restart; power hold (30s x2), battery drain, Ctrl+Alt+Del, and unplug attempts failed; no reset pinhole; pagefile on System managed; advised checking C: drive space, Event Viewer/WinEvent logs, disabling Fast Startup, and running sfc /scannow if recurs.",
+      "bytes": 359,
+      "ms": 1373,
+      "usage": {
+        "completion_tokens": 91,
+        "prompt_tokens": 1170,
+        "total_tokens": 1261,
+        "prompt_tokens_details": {
+          "cached_tokens": 831
+        }
+      },
+      "log": [
+        "2026-12-29 12:11:27 request model=qwen3.5-4b stream=False max_tokens=256 temp=0.0 messages=2 chars=4795 system=0",
+        "2026-12-29 12:11:27 fastpath: skipped (over budget)",
+        "2026-12-29 12:11:27 trim: dropped -73 chars of view (reshaped)",
+        "2026-12-29 12:11:28 normalize: accepted 359 bytes",
+        "2026-12-29 12:11:28 normalize: served in 1.35s"
+      ]
+    },
+    "merge-l2-989": {
+      "status": 200,
+      "text": "user: executed PowerShell to inspect agent directories, search for optchat-related paths, retrieve 80 lines of storage documentation, and extract task instructions, input data, and system prompts from JSON files and logs.",
+      "bytes": 221,
+      "ms": 841,
+      "usage": {
+        "completion_tokens": 43,
+        "prompt_tokens": 1303,
+        "total_tokens": 1346,
+        "prompt_tokens_details": {
+          "cached_tokens": 831
+        }
+      },
+      "log": [
+        "2026-12-29 12:11:28 request model=qwen3.5-4b stream=False max_tokens=256 temp=0.0 messages=2 chars=16493 system=0",
+        "2026-12-29 12:11:28 fastpath: skipped (over budget)",
+        "2026-12-29 12:11:28 trim: dropped 11322 chars of view (reshaped)",
+        "2026-12-29 12:11:29 normalize: accepted 221 bytes",
+        "2026-12-29 12:11:29 normalize: served in 0.82s"
+      ]
+    },
+    "merge-l3-487": {
+      "status": 200,
+      "text": "user questioned benchmark table quality; tool zoomed into PowerShell script status and JSON prompt files for four model components.",
+      "bytes": 131,
+      "ms": 526,
+      "usage": {
+        "completion_tokens": 23,
+        "prompt_tokens": 1169,
+        "total_tokens": 1192,
+        "prompt_tokens_details": {
+          "cached_tokens": 831
+        }
+      },
+      "log": [
+        "2026-12-29 12:11:29 request model=qwen3.5-4b stream=False max_tokens=256 temp=0.0 messages=2 chars=14166 system=0",
+        "2026-12-29 12:11:29 fastpath: skipped (over budget)",
+        "2026-12-29 12:11:29 trim: dropped 9295 chars of view (reshaped)",
+        "2026-12-29 12:11:30 normalize: accepted 131 bytes",
+        "2026-12-29 12:11:30 normalize: served in 0.51s"
+      ]
+    },
+    "live-capture": {
+      "status": 200,
+      "text": "user read shim.py 584-646 and pwsh verified merge.json/merge-s.json keys while editing shim.py to fix normalization cap; logs show 4244 lines, server restarted twice, and backend Qwen3.5-4B running with fallback passes for 10 GGUF files.",
+      "bytes": 237,
+      "ms": 1130,
+      "usage": {
+        "completion_tokens": 68,
+        "prompt_tokens": 1309,
+        "total_tokens": 1377,
+        "prompt_tokens_details": {
+          "cached_tokens": 831
+        }
+      },
+      "log": [
+        "2026-12-29 12:11:30 request model=qwen3.5-4b stream=False max_tokens=256 temp=0.0 messages=2 chars=29421 system=0",
+        "2026-12-29 12:11:30 fastpath: skipped (over budget)",
+        "2026-12-29 12:11:30 trim: dropped 24397 chars of view (reshaped)",
+        "2026-12-29 12:11:31 normalize: accepted 237 bytes",
+        "2026-12-29 12:11:31 normalize: served in 1.12s"
+      ]
+    }
+  }
+}
