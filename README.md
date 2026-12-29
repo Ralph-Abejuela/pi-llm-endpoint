@@ -311,6 +311,13 @@ pwsh -File tools/install-autostart.ps1            # registers task llm-endpoint
 pwsh -File tools/install-autostart.ps1 -Remove    # removes it
 ```
 
+The script looks for `pythonw.exe` next to any Python it can resolve (PATH, `py.exe`, the
+registry, uv, scoop, conda, the usual install dirs), checks that the file is a GUI-subsystem
+exe, and only then registers it, so no console window appears at logon even when `pythonw`
+is not on PATH. If no `pythonw.exe` exists at all it writes `shim-hidden.vbs` and runs it
+through `wscript.exe`, which starts `python.exe` with the window hidden. `-Pythonw <path>`
+pins the interpreter directory.
+
 Linux, systemd user unit. Not tested here, copy the paths you use:
 
 ```ini

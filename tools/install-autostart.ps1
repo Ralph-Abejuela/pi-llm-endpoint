@@ -17,67 +17,133 @@ if ($Remove) {
   return
 }
 
-function Resolve-Python([string]$hint) {
-  if ($hint) {
-    $c = @($hint)
-    if ((Split-Path -Leaf $hint) -ieq 'python.exe') {
-      $c = @((Join-Path (Split-Path -Parent $hint) 'pythonw.exe'), $hint)
-    }
-    foreach ($x in $c) {
-      if (Test-Path -LiteralPath $x -PathType Leaf) { return (Resolve-Path -LiteralPath $x).Path }
-    }
-    throw "python not found: $hint"
-  }
-  $candidates = @()
-  foreach ($name in 'pythonw.exe', 'python.exe') {
-    $cmd = Get-Command $name -ErrorAction SilentlyContinue
-    if ($cmd) {
-      $candidates += (Join-Path (Split-Path -Parent $cmd.Source) 'pythonw.exe')
-      $candidates += $cmd.Source
-    }
-  }
-  $py = Get-Command py.exe -ErrorAction SilentlyContinue
-  if ($py) {
+function Get-PeSubsystem([string]$path) {
+  try {
+    $fs = [System.IO.File]::OpenRead($path)
     try {
-      $exe = & $py.Source -3 -c "import os, sys; print(os.path.join(os.path.dirname(sys.executable), 'pythonw.exe'))" 2>$null | Select-Object -Last 1
-      if ($exe) { $candidates += $exe.Trim() }
-    } catch {}
+      $br = [System.IO.BinaryReader]::new($fs)
+      $fs.Position = 0x3c
+      $pe = $br.ReadInt32()
+      $fs.Position = $pe + 0x5c
+      return [int]$br.ReadUInt16()
+    } finally {
+      $fs.Dispose()
+    }
+  } catch {
+    return 0
+  }
+}
+
+function Test-Pythonw([string]$path) {
+  if (-not $path) { return $false }
+  if ((Split-Path -Leaf $path) -ine 'pythonw.exe') { return $false }
+  if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $false }
+  return ((Get-PeSubsystem $path) -eq 2)
+}
+
+function Get-PythonHome([string]$exe) {
+  if (-not $exe) { return }
+  if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { return }
+  if ((Get-Item -LiteralPath $exe).Length -eq 0) { return }
+  try {
+    $out = & $exe -c "import sys; print(sys.executable)" 2>$null | Select-Object -Last 1
+    if ($out) { return (Split-Path -Parent ($out.Trim())) }
+  } catch {}
+  return
+}
+
+function Get-PythonHomes {
+  $homes = @()
+  foreach ($name in 'python.exe', 'pythonw.exe') {
+    foreach ($cmd in @(Get-Command $name -All -ErrorAction SilentlyContinue)) {
+      $dir = Split-Path -Parent $cmd.Source
+      $homes += $dir
+      $real = Get-PythonHome (Join-Path $dir 'python.exe')
+      if ($real) { $homes += $real }
+    }
+  }
+  $py = Get-Command py.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($py) {
+    $real = Get-PythonHome $py.Source
+    if ($real) { $homes += $real }
   }
   foreach ($root in 'HKCU:\Software\Python\PythonCore', 'HKLM:\SOFTWARE\Python\PythonCore') {
     foreach ($ver in Get-ChildItem $root -ErrorAction SilentlyContinue) {
       $props = Get-ItemProperty (Join-Path $ver.PSPath 'InstallPath') -ErrorAction SilentlyContinue
-      foreach ($val in @($props.WindowedExecutablePath, $props.ExecutablePath)) {
-        if ($val) {
-          $candidates += $val
-          $candidates += (Join-Path (Split-Path -Parent $val) 'pythonw.exe')
-        }
+      foreach ($val in @($props.ExecutablePath, $props.WindowedExecutablePath)) {
+        if ($val) { $homes += (Split-Path -Parent $val) }
       }
     }
   }
-  foreach ($pattern in @(
-      (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python3*\pythonw.exe'),
-      (Join-Path $env:ProgramFiles 'Python3*\pythonw.exe'),
-      (Join-Path $env:USERPROFILE 'scoop\apps\python\current\pythonw.exe'),
-      'C:\Python3*\pythonw.exe')) {
-    $candidates += @(Get-ChildItem -Path $pattern -ErrorAction SilentlyContinue | ForEach-Object FullName)
+  $fixed = @(
+    (Join-Path $env:USERPROFILE 'scoop\apps\python\current'),
+    (Join-Path $env:LOCALAPPDATA 'miniconda3'),
+    (Join-Path $env:LOCALAPPDATA 'anaconda3'),
+    (Join-Path $env:USERPROFILE 'miniconda3'),
+    (Join-Path $env:USERPROFILE 'anaconda3'))
+  $globs = @(
+    (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python3*'),
+    (Join-Path $env:ProgramFiles 'Python3*'),
+    (Join-Path $env:APPDATA 'uv\python\*'),
+    'C:\Python3*')
+  $uv = Get-Command uv.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($uv) {
+    try {
+      $uvdir = & $uv.Source python dir 2>$null | Select-Object -Last 1
+      if ($uvdir) { $globs += (Join-Path $uvdir.Trim() '*') }
+    } catch {}
   }
-  $pythonw = $candidates | Where-Object {
-    $_ -and (Split-Path -Leaf $_) -ieq 'pythonw.exe' -and (Test-Path -LiteralPath $_ -PathType Leaf)
-  } | Select-Object -First 1
-  if ($pythonw) { return (Resolve-Path -LiteralPath $pythonw).Path }
-  $python = $candidates | Where-Object {
-    $_ -and (Split-Path -Leaf $_) -ieq 'python.exe' -and (Test-Path -LiteralPath $_ -PathType Leaf)
-  } | Select-Object -First 1
-  if ($python) {
-    Write-Warning "pythonw.exe not found, using $python (a console window may show at logon)"
-    return (Resolve-Path -LiteralPath $python).Path
-  }
-  throw "Python not found on PATH, py launcher, registry or common install dirs; pass -Pythonw <path>"
+  $homes += @($fixed | Where-Object { Test-Path -LiteralPath $_ -PathType Container })
+  $homes += @(Get-ChildItem -Path $globs -Directory -ErrorAction SilentlyContinue | ForEach-Object FullName)
+  $homes | Where-Object { $_ } | Select-Object -Unique
 }
 
-$Pythonw = Resolve-Python $Pythonw
+function Resolve-Python([string]$hint, [switch]$Windowed) {
+  $name = if ($Windowed) { 'pythonw.exe' } else { 'python.exe' }
+  $dirs = @()
+  if ($hint) {
+    if (-not (Test-Path -LiteralPath $hint)) { throw "not found: $hint" }
+    $full = (Resolve-Path -LiteralPath $hint).Path
+    if (Test-Path -LiteralPath $full -PathType Container) { $dirs += $full }
+    else { $dirs += (Split-Path -Parent $full) }
+  } else {
+    $dirs = @(Get-PythonHomes)
+  }
+  foreach ($d in $dirs) {
+    $p = Join-Path $d $name
+    if ($Windowed) {
+      if (Test-Pythonw $p) { return (Resolve-Path -LiteralPath $p).Path }
+    } elseif ((Test-Path -LiteralPath $p -PathType Leaf) -and (Get-PythonHome $p)) {
+      return (Resolve-Path -LiteralPath $p).Path
+    }
+  }
+  if ($hint) { throw "no usable $name next to $hint" }
+  return $null
+}
 
-$action = New-ScheduledTaskAction -Execute $Pythonw -Argument "`"$shim`"" -WorkingDirectory (Split-Path -Parent $shim)
+$hiddenVbs = Join-Path (Split-Path -Parent $shim) 'shim-hidden.vbs'
+$action = $null
+$launcher = $null
+$resolved = Resolve-Python $Pythonw -Windowed
+if ($resolved) {
+  $action = New-ScheduledTaskAction -Execute $resolved -Argument "`"$shim`"" -WorkingDirectory (Split-Path -Parent $shim)
+  $launcher = $resolved
+  if (Test-Path -LiteralPath $hiddenVbs) { Remove-Item -LiteralPath $hiddenVbs -Force }
+}
+if (-not $action) {
+  $python = Resolve-Python $Pythonw
+  if (-not $python) { throw "Python not found on PATH, py launcher, registry or common install dirs; pass -Pythonw <path to python.exe or pythonw.exe>" }
+  $vbs = @"
+Set sh = CreateObject("WScript.Shell")
+sh.CurrentDirectory = "$(Split-Path -Parent $shim)"
+sh.Run """$python"" ""$shim""", 0, False
+"@
+  Set-Content -LiteralPath $hiddenVbs -Value $vbs -Encoding ascii
+  $wscript = Join-Path $env:SystemRoot 'System32\wscript.exe'
+  $action = New-ScheduledTaskAction -Execute $wscript -Argument "//B //Nologo `"$hiddenVbs`"" -WorkingDirectory (Split-Path -Parent $shim)
+  $launcher = "wscript.exe $hiddenVbs -> $python"
+}
+
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
   -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) `
@@ -90,7 +156,7 @@ Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" 
   ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Start-Sleep -Seconds 1
 Start-ScheduledTask -TaskName $Task
-"registered $Task at logon -> $Pythonw `"$shim`""
+"registered $Task at logon -> $launcher"
 Start-Sleep -Seconds 3
 Get-ScheduledTask -TaskName $Task | Select-Object TaskName, State | Format-Table -AutoSize
 try {
