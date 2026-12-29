@@ -16,6 +16,7 @@
     "gpu_layers": 99,
     "kv_cache_type": "f16",
     "ubatch": 2048,
+    "cache_ram_mb": 0,
     "threads": 8,
     "path_prepend": [],
     "env": {},
@@ -27,6 +28,14 @@
   "idle_timeout_s": 180,
   "startup_timeout_s": 240,
   "max_tokens_cap": 1024,
+  "memory_guard": {
+    "enabled": true,
+    "min_free_mb": 2560,
+    "min_commit_mb": 8192,
+    "unload_below_free_mb": 512,
+    "unload_below_commit_mb": 1536,
+    "cooldown_s": 60
+  },
   "normalize": {
     "enabled": true,
     "match": [
